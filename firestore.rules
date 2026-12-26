@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null
+        && request.auth.token.email_verified == true;
+    }
+
+    function isProf() {
+      return isSignedIn()
+        && request.auth.token.email == '<EMAIL_PROF>';
+    }
+
+    function isStudent() {
+      return isSignedIn()
+        && request.auth.token.email.matches('.*@<DOMAINE_ECOLE>$');
+    }
+
+    match /sessions/{pin} {
+      // Lecture autorisée au prof ou aux élèves connectés du domaine scolaire
+      allow read: if isProf() || isStudent();
+      // Création, pilotage, mise à jour et suppression réservés au prof
+      allow create, update, delete: if isProf();
+
+      match /players/{uid} {
+        // Un élève lit son propre profil joueur ; le prof lit toute la liste
+        allow read: if isProf() || (isStudent() && request.auth.uid == uid);
+
+        // Inscription élève : pseudo 1 à 10 car., score initial à 0, pas de modification de score
+        allow create: if isStudent()
+          && request.auth.uid == uid
+          && request.resource.data.pseudo is string
+          && request.resource.data.pseudo.size() >= 1
+          && request.resource.data.pseudo.size() <= 10
+          && request.resource.data.score == 0
+          && request.resource.data.eliminated == false;
+
+        // Seul le prof met à jour les scores/vies/streak ou expulse un joueur
+        allow update, delete: if isProf();
+      }
+
+      match /answers/{answerId} {
+        // Le prof lit les réponses de sa session ; l'élève ne lit que la sienne
+        allow read: if isProf()
+          || (isStudent() && resource.data.uid == request.auth.uid);
+
+        // Création unique pendant que la question est active (pas d'update/delete)
+        allow create: if isStudent()
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.questionIndex is int
+          && request.resource.data.clientElapsedMs is number
+          && request.resource.data.clientElapsedMs >= 0
+          && get(/databases/$(database)/documents/sessions/$(pin)).data.status == 'question'
+          && answerId == string(request.resource.data.questionIndex) + '_' + request.auth.uid;
+
+        allow update, delete: if false;
+      }
+    }
+  }
+}
