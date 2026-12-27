@@ -533,15 +533,17 @@ function renderLeaderboards() {
       const elapsedMs = answered ? Number(ans.clientElapsedMs ?? 0) : Number.MAX_SAFE_INTEGER;
       const isCorrect = isReveal && p.lastAnsweredIndex === currentIdx ? Boolean(p.lastAnswerCorrect) : null;
       return { player: p, answered, elapsedMs, isCorrect };
-    }).sort((a, b) => {
-      if (isReveal) {
-        const ca = a.isCorrect ? 0 : 1;
-        const cb = b.isCorrect ? 0 : 1;
-        if (ca !== cb) return ca - cb;
-      }
-      if (a.answered !== b.answered) return a.answered ? -1 : 1;
-      return a.elapsedMs - b.elapsedMs;
-    });
+    })
+      .filter((row) => isReveal || row.answered)
+      .sort((a, b) => {
+        if (isReveal) {
+          const ca = a.isCorrect ? 0 : 1;
+          const cb = b.isCorrect ? 0 : 1;
+          if (ca !== cb) return ca - cb;
+        }
+        if (a.answered !== b.answered) return a.answered ? -1 : 1;
+        return a.elapsedMs - b.elapsedMs;
+      });
 
     el.questionLeaderboard.innerHTML = qRows.map(({ player, answered, elapsedMs, isCorrect }, i) => {
       let statusClass = "";
