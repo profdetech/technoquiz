@@ -77,8 +77,34 @@
             <span>Nombre d'équipes</span>
             <input id="teams-count-input" type="number" min="2" max="4" value="2" />
           </label>
-          <button id="btn-create-session" type="button" class="primary">Créer la session</button>
+          <div class="controls-row">
+            <button id="btn-create-session" type="button" class="primary">Créer la session</button>
+            <button id="btn-test-banks" type="button" class="secondary">🧪 Tester la sélection</button>
+          </div>
         </div>
+      </div>
+    </section>
+
+    <section id="test-panel" class="card student-card narrow-center hidden">
+      <div class="live-bar">
+        <span id="test-q-index" class="badge">Test — Question 1 / 1</span>
+        <span id="test-score" class="badge badge-score">0 / 0</span>
+        <button id="btn-exit-test" type="button" class="secondary">Quitter le test</button>
+      </div>
+      <h2 id="test-q-prompt" class="prompt-student"></h2>
+      <div id="test-q-media-wrap" class="media-wrap hidden">
+        <img id="test-q-media" alt="Illustration de la question" />
+      </div>
+      <form id="test-answer-form" class="stack">
+        <div id="test-q-controls" class="stack"></div>
+        <button id="btn-test-submit" type="submit" class="primary large">Valider ma réponse ✓</button>
+      </form>
+      <div id="test-reveal-panel" class="reveal-box hidden">
+        <h3 id="test-reveal-verdict"></h3>
+        <p id="test-reveal-time" class="muted"></p>
+        <p><strong>Correction :</strong> <span id="test-reveal-answer"></span></p>
+        <p id="test-reveal-explanation" class="muted"></p>
+        <button id="btn-test-next" type="button" class="primary large" style="margin-top: 12px;">Question suivante →</button>
       </div>
     </section>
 
@@ -117,8 +143,16 @@
         <button id="btn-next-question" type="button" class="primary hidden">Question suivante (Espace / →)</button>
         <button id="btn-finish-quiz" type="button" class="secondary hidden">Terminer et afficher le podium</button>
       </div>
-      <h3>Classement en direct</h3>
-      <ol id="live-leaderboard" class="leaderboard"></ol>
+      <div class="grid-2 live-leaderboards">
+        <div>
+          <h3>Classement en direct</h3>
+          <ol id="live-leaderboard" class="leaderboard"></ol>
+        </div>
+        <div>
+          <h3>Résultats de la question (temps)</h3>
+          <ol id="question-leaderboard" class="leaderboard"></ol>
+        </div>
+      </div>
     </section>
 
     <section id="finish-panel" class="card centered hidden">

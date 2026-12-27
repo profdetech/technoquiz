@@ -4,7 +4,7 @@ import {
 import { app } from "./firebase-config.js";
 import { watchAuth, logout, getAuthErrorMessage } from "./auth.js";
 import { loadManifest, loadBanks, buildSessionSnapshot } from "./bank-loader.js";
-import { computeScoreUpdate, applyTieBreak, computeLeaderboard, isSurvivalMode, computeTeamStandings } from "./scoring.js";
+import { computeScoreUpdate, applyTieBreak, computeLeaderboard, isSurvivalMode, computeTeamStandings, evaluateQuestion } from "./scoring.js";
 
 const db = getFirestore(app);
 
@@ -39,6 +39,23 @@ const el = {
   autoNextDelayField: document.getElementById("auto-next-delay-field"),
   autoNextDelayInput: document.getElementById("auto-next-delay-input"),
   btnCreate: document.getElementById("btn-create-session"),
+  btnTestBanks: document.getElementById("btn-test-banks"),
+  testPanel: document.getElementById("test-panel"),
+  testQIndex: document.getElementById("test-q-index"),
+  testScore: document.getElementById("test-score"),
+  btnExitTest: document.getElementById("btn-exit-test"),
+  testQPrompt: document.getElementById("test-q-prompt"),
+  testQMediaWrap: document.getElementById("test-q-media-wrap"),
+  testQMedia: document.getElementById("test-q-media"),
+  testAnswerForm: document.getElementById("test-answer-form"),
+  testQControls: document.getElementById("test-q-controls"),
+  btnTestSubmit: document.getElementById("btn-test-submit"),
+  testRevealPanel: document.getElementById("test-reveal-panel"),
+  testRevealVerdict: document.getElementById("test-reveal-verdict"),
+  testRevealTime: document.getElementById("test-reveal-time"),
+  testRevealAnswer: document.getElementById("test-reveal-answer"),
+  testRevealExplanation: document.getElementById("test-reveal-explanation"),
+  btnTestNext: document.getElementById("btn-test-next"),
   lobbyPin: document.getElementById("lobby-pin"),
   lobbyMeta: document.getElementById("lobby-meta"),
   playersCount: document.getElementById("players-count"),
@@ -59,6 +76,7 @@ const el = {
   btnNextQuestion: document.getElementById("btn-next-question"),
   btnFinishQuiz: document.getElementById("btn-finish-quiz"),
   liveLeaderboard: document.getElementById("live-leaderboard"),
+  questionLeaderboard: document.getElementById("question-leaderboard"),
   teamsPodium: document.getElementById("teams-podium"),
   finalPodium: document.getElementById("final-podium"),
   finalRestTitle: document.getElementById("final-rest-title"),
@@ -491,10 +509,44 @@ function renderLobbyPlayers() {
 
 function renderLeaderboards() {
   const ranked = computeLeaderboard(state.players);
-  const liveHtml = ranked
-    .map((p) => `<li title="${escapeHtml(p.email || "")}"><span>#${p.rank} ${escapeHtml(p.pseudo)}${p.eliminated ? " (éliminé)" : ""}</span><strong>${p.score ?? 0} pts</strong></li>`)
-    .join("");
+  const currentIdx = state.session?.currentIndex ?? -1;
+  const isReveal = state.session?.status === "reveal";
+
+  const liveHtml = ranked.map((p) => {
+    let statusClass = "";
+    if (isReveal && p.lastAnsweredIndex === currentIdx) {
+      statusClass = p.lastAnswerCorrect ? "row-correct" : "row-wrong";
+    }
+    return `<li class="${statusClass}" title="${escapeHtml(p.email || "")}"><span>#${p.rank} ${escapeHtml(p.pseudo)}${p.eliminated ? " (éliminé)" : ""}</span><strong>${p.score ?? 0} pts</strong></li>`;
+  }).join("");
   el.liveLeaderboard.innerHTML = liveHtml;
+
+  if (el.questionLeaderboard) {
+    const qRows = state.players.map((p) => {
+      const ans = state.currentAnswers.get(p.uid);
+      const answered = Boolean(ans);
+      const elapsedMs = answered ? Number(ans.clientElapsedMs ?? 0) : Number.MAX_SAFE_INTEGER;
+      const isCorrect = isReveal && p.lastAnsweredIndex === currentIdx ? Boolean(p.lastAnswerCorrect) : null;
+      return { player: p, answered, elapsedMs, isCorrect };
+    }).sort((a, b) => {
+      if (isReveal) {
+        const ca = a.isCorrect ? 0 : 1;
+        const cb = b.isCorrect ? 0 : 1;
+        if (ca !== cb) return ca - cb;
+      }
+      if (a.answered !== b.answered) return a.answered ? -1 : 1;
+      return a.elapsedMs - b.elapsedMs;
+    });
+
+    el.questionLeaderboard.innerHTML = qRows.map(({ player, answered, elapsedMs, isCorrect }, i) => {
+      let statusClass = "";
+      if (isReveal) {
+        statusClass = isCorrect ? "row-correct" : "row-wrong";
+      }
+      const timeLabel = answered ? `${(elapsedMs / 1000).toFixed(2).replace(".", ",")} s` : "Non répondu";
+      return `<li class="${statusClass}" title="${escapeHtml(player.email || "")}"><span>#${i + 1} ${escapeHtml(player.pseudo)}</span><strong>${timeLabel}</strong></li>`;
+    }).join("");
+  }
 
   if (el.finalPodium) {
     const top3 = ranked.slice(0, 3);
@@ -581,10 +633,135 @@ function resetToSetup() {
   el.statusBadge.textContent = "Préparation";
   el.btnEndPodium?.classList.add("hidden");
   el.btnStopQuiz?.classList.add("hidden");
-  [el.lobbyPanel, el.livePanel, el.finishPanel].forEach((p) => p.classList.add("hidden"));
+  [el.lobbyPanel, el.livePanel, el.finishPanel, el.testPanel].forEach((p) => p?.classList.add("hidden"));
   el.setupPanel.classList.remove("hidden");
   showWarning("");
 }
+
+// Mode test local (sans écriture Firestore) reprenant l'interface élève
+const testState = { questions: [], index: 0, correctCount: 0, startedPerf: 0 };
+
+function buildTestControls(q) {
+  el.testQControls.innerHTML = "";
+  if (q.type === "qcm_single") {
+    (q.options || []).forEach((opt, i) => {
+      el.testQControls.innerHTML += `<label class="choice-card"><input type="radio" name="test_qcm_single" value="${i}" required /> <span>${escapeHtml(opt)}</span></label>`;
+    });
+  } else if (q.type === "qcm_multi") {
+    (q.options || []).forEach((opt, i) => {
+      el.testQControls.innerHTML += `<label class="choice-card"><input type="checkbox" name="test_qcm_multi" value="${i}" /> <span>${escapeHtml(opt)}</span></label>`;
+    });
+  } else if (q.type === "true_false") {
+    el.testQControls.innerHTML = `<label class="choice-card"><input type="radio" name="test_true_false" value="true" required /> <span>Vrai</span></label><label class="choice-card"><input type="radio" name="test_true_false" value="false" required /> <span>Faux</span></label>`;
+  } else if (q.type === "short_text" || q.type === "fill_blank") {
+    el.testQControls.innerHTML = `<input id="test-text-answer" type="text" placeholder="Votre réponse…" autocomplete="off" required />`;
+  } else if (q.type === "numeric") {
+    el.testQControls.innerHTML = `<input id="test-num-answer" type="number" step="any" placeholder="Valeur numérique" required />`;
+  } else if (q.type === "ordering") {
+    (q.items || []).forEach((txt, i) => {
+      const opts = (q.items || []).map((_, pos) => `<option value="${pos}" ${pos === i ? "selected" : ""}>Position ${pos + 1}</option>`).join("");
+      el.testQControls.innerHTML += `<div class="order-row"><span>${escapeHtml(txt)}</span><select class="test-order-select" data-item-index="${i}">${opts}</select></div>`;
+    });
+  } else if (q.type === "matching") {
+    const opts = (q.right || []).map((r, j) => `<option value="${j}">${escapeHtml(r)}</option>`).join("");
+    (q.left || []).forEach((l, i) => {
+      el.testQControls.innerHTML += `<div class="order-row"><span>${escapeHtml(l)}</span><select class="test-match-select" data-left-index="${i}">${opts}</select></div>`;
+    });
+  }
+}
+
+function collectTestAnswer(q) {
+  if (q.type === "qcm_single") { const c = el.testQControls.querySelector('input[name="test_qcm_single"]:checked'); return c ? Number(c.value) : null; }
+  if (q.type === "true_false") { const c = el.testQControls.querySelector('input[name="test_true_false"]:checked'); return c ? c.value === "true" : null; }
+  if (q.type === "qcm_multi") return [...el.testQControls.querySelectorAll('input[name="test_qcm_multi"]:checked')].map((i) => Number(i.value));
+  if (q.type === "short_text" || q.type === "fill_blank") return document.getElementById("test-text-answer")?.value ?? "";
+  if (q.type === "numeric") { const r = document.getElementById("test-num-answer")?.value; return r === "" || r === undefined ? null : Number(r); }
+  if (q.type === "ordering") {
+    const entries = [...el.testQControls.querySelectorAll(".test-order-select")].map((sel) => ({ itemIndex: Number(sel.dataset.itemIndex), position: Number(sel.value) }));
+    entries.sort((a, b) => a.position - b.position);
+    return entries.map((e) => e.itemIndex);
+  }
+  if (q.type === "matching") {
+    return [...el.testQControls.querySelectorAll(".test-match-select")].map((sel) => ({ leftIndex: Number(sel.dataset.leftIndex), rightIndex: Number(sel.value) }));
+  }
+  return null;
+}
+
+function renderTestQuestion() {
+  const q = testState.questions[testState.index];
+  if (!q) { resetToSetup(); return; }
+  el.testQIndex.textContent = `Test — Question ${testState.index + 1} / ${testState.questions.length}`;
+  el.testScore.textContent = `${testState.correctCount} / ${testState.index}`;
+  el.testQPrompt.textContent = q.prompt;
+  if (q.media) { el.testQMedia.src = q.media; el.testQMediaWrap.classList.remove("hidden"); }
+  else { el.testQMediaWrap.classList.add("hidden"); }
+  buildTestControls(q);
+  el.testAnswerForm.classList.remove("hidden");
+  el.testRevealPanel.classList.add("hidden");
+  el.btnTestNext.textContent = testState.index >= testState.questions.length - 1 ? "Terminer le test" : "Question suivante →";
+  testState.startedPerf = performance.now();
+}
+
+async function startBankTest() {
+  clearError(); showWarning("");
+  const checkedIds = [...document.querySelectorAll(".bank-check:checked")].map((c) => c.dataset.bankId);
+  const selectedEntries = state.banks.filter((b) => checkedIds.includes(b.id));
+  if (selectedEntries.length === 0) { showError("Sélectionne au moins une banque à tester."); return; }
+  el.btnTestBanks.disabled = true;
+  try {
+    const { loaded, errors } = await loadBanks(selectedEntries);
+    if (errors.length > 0) showWarning("Banques en erreur : " + errors.map((e) => `${e.bankId} (${e.message})`).join(", "));
+    if (loaded.length === 0) { showError("Aucune banque valide chargée."); return; }
+    const quotasByBank = {};
+    document.querySelectorAll(".bank-quota").forEach((inp) => { quotasByBank[inp.dataset.bankId] = Number(inp.value) || 0; });
+    const { questions } = buildSessionSnapshot(loaded, {
+      strategy: el.strategySelect.value,
+      quotasByBank,
+      poolCount: Number(el.poolCountInput.value) || 10,
+      shuffleFinalOrder: el.optShuffleOrder.checked,
+      shuffleOptions: el.optShuffleOptions.checked
+    });
+    if (questions.length === 0) { showError("Aucune question sélectionnée."); return; }
+    testState.questions = questions;
+    testState.index = 0;
+    testState.correctCount = 0;
+    el.setupPanel.classList.add("hidden");
+    el.testPanel.classList.remove("hidden");
+    renderTestQuestion();
+  } catch (err) {
+    showError(`Erreur lors du test : ${err.message}`);
+  } finally {
+    el.btnTestBanks.disabled = false;
+  }
+}
+
+el.btnTestBanks?.addEventListener("click", startBankTest);
+el.btnExitTest?.addEventListener("click", resetToSetup);
+el.testAnswerForm?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const q = testState.questions[testState.index];
+  if (!q) return;
+  const val = collectTestAnswer(q);
+  const res = evaluateQuestion(q, val);
+  const elapsedSec = ((performance.now() - testState.startedPerf) / 1000).toFixed(2).replace(".", ",");
+  if (res.isCorrect) testState.correctCount += 1;
+  el.testScore.textContent = `${testState.correctCount} / ${testState.index + 1}`;
+  el.testRevealVerdict.textContent = res.isCorrect ? "✅ Bonne réponse !" : "❌ Réponse incorrecte";
+  el.testRevealTime.textContent = `⏱ Temps de réponse : ${elapsedSec} s`;
+  el.testRevealAnswer.textContent = formatCorrection(q);
+  el.testRevealExplanation.textContent = q.explanation || "";
+  el.testAnswerForm.classList.add("hidden");
+  el.testRevealPanel.classList.remove("hidden");
+});
+el.btnTestNext?.addEventListener("click", () => {
+  if (testState.index >= testState.questions.length - 1) {
+    showWarning(`Test terminé : ${testState.correctCount} / ${testState.questions.length} bonnes réponses.`);
+    resetToSetup();
+    return;
+  }
+  testState.index += 1;
+  renderTestQuestion();
+});
 
 el.btnNewSession.addEventListener("click", resetToSetup);
 el.btnStopQuiz?.addEventListener("click", resetToSetup);

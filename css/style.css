@@ -51,6 +51,7 @@ html, body {
 
 .container { width: min(1160px, 100% - 32px); margin: 24px auto 48px; }
 .container.narrow { width: min(640px, 100% - 32px); }
+.narrow-center { max-width: 680px; margin: 0 auto; }
 
 .card {
   background: var(--surface);
@@ -136,6 +137,9 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .reveal-box { margin-top: 18px; padding: 16px; border-radius: 10px; background: var(--bg); border-left: 4px solid var(--primary); }
 .leaderboard { padding-left: 20px; margin: 12px 0 0; display: flex; flex-direction: column; gap: 8px; }
 .leaderboard li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
+.leaderboard li.row-correct { background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.65); }
+.leaderboard li.row-wrong { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.65); }
+.live-leaderboards { margin-top: 18px; }
 .score-giant { font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 800; color: var(--primary); margin: 10px 0; }
 
 .lightbox { position: fixed; inset: 0; z-index: 100; background: rgba(2, 6, 23, 0.92); display: flex; align-items: center; justify-content: center; padding: 24px; }
