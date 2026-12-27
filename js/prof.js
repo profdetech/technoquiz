@@ -336,7 +336,11 @@ async function applyScoresBatchIfNeeded(pin, session, questionIndex, question) {
       eliminated: update.eliminated, answersCount: update.answersCount, avgResponseMs: update.avgResponseMs
     });
   }
-  await batch.commit();
+  try {
+    await batch.commit();
+  } catch (err) {
+    console.error("[applyScoresBatch] Échec du writeBatch des scores :", err);
+  }
 }
 
 async function startQuestion(index) {
