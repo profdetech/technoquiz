@@ -280,11 +280,14 @@ async function submitAnswer(e) {
   const idx = state.session.currentIndex;
   const question = state.session.selectedQuestions[idx];
   const value = collectAnswerValue(question);
-  if (value === null || (Array.isArray(value) && value.length === 0 && question.type === "qcm_multi")) { showError("Sélectionnez ou saisissez une réponse."); return;
   // Firestore rejette les tableaux imbriqués : on stocke les appariements sous forme plate "left:right".
   const storedValue = question.type === "matching" && Array.isArray(value)
     ? value.map((p) => `${Number(p[0])}:${Number(p[1])}`)
-    : value; }
+    : value;
+  if (value === null || (Array.isArray(value) && value.length === 0 && question.type === "qcm_multi")) {
+    showError("Sélectionnez ou saisissez une réponse.");
+    return;
+  }
 
   el.btnSubmit.disabled = true; state.hasSubmittedCurrent = true; state.questionAcceptingAnswers = false; clearInterval(state.timerInterval);
   const clientElapsedMs = Math.max(0, Math.round(performance.now() - state.questionStartPerf));
