@@ -82,11 +82,14 @@ async function initCatalog() {
     state.banks = await loadManifest("data/manifest.json");
     el.banksList.innerHTML = "";
     for (const bank of state.banks) {
+      const safeBankId = String(bank.id).replace(/[^a-zA-Z0-9_-]/g, "_");
+      const quotaId = `quota-${safeBankId}`;
+      const safeTitle = escapeHtml(bank.title);
       const row = document.createElement("div");
       row.className = "bank-row";
       row.innerHTML = `
-        <label><input type="checkbox" class="bank-check" data-bank-id="${bank.id}" checked /> <strong>${bank.title}</strong> <span class="muted">(${bank.level || "—"})</span></label>
-        <input type="number" class="bank-quota hidden" data-bank-id="${bank.id}" min="0" max="50" value="5" />
+        <label for="${quotaId}"><input type="checkbox" class="bank-check" data-bank-id="${bank.id}" checked /> <strong>${safeTitle}</strong> <span class="muted">(${escapeHtml(bank.level || "—")})</span></label>
+        <input id="${quotaId}" name="${quotaId}" type="number" class="bank-quota hidden" data-bank-id="${bank.id}" min="0" max="50" value="5" aria-label="Quota pour ${safeTitle}" />
       `;
       el.banksList.appendChild(row);
     }
