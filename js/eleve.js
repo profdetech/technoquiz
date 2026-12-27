@@ -16,6 +16,7 @@ const state = {
 
 const el = {
   hudPseudo: document.getElementById("hud-pseudo"),
+  hudRank: document.getElementById("hud-rank"),
   hudScore: document.getElementById("hud-score"),
   hudLives: document.getElementById("hud-lives"),
   btnLeave: document.getElementById("btn-leave"),
@@ -83,12 +84,21 @@ function setActiveScreen(name) {
 }
 function renderHud() {
   if (!state.player) {
-    [el.hudPseudo, el.hudScore, el.hudLives].forEach((n) => n.classList.add("hidden"));
+    [el.hudPseudo, el.hudRank, el.hudScore, el.hudLives].forEach((n) => n?.classList.add("hidden"));
     return;
   }
   el.hudPseudo.textContent = state.player.pseudo;
   el.hudScore.textContent = `${state.player.score ?? 0} pts`;
   [el.hudPseudo, el.hudScore].forEach((n) => n.classList.remove("hidden"));
+  if (el.hudRank) {
+    const rank = Number(state.player.classement ?? 0);
+    if (rank > 0) {
+      el.hudRank.textContent = `🏅 #${rank}`;
+      el.hudRank.classList.remove("hidden");
+    } else {
+      el.hudRank.classList.add("hidden");
+    }
+  }
   if (state.session?.gameMode === "three_lives" || state.session?.gameMode === "sudden_death" || state.session?.gameMode === "survival") {
     el.hudLives.textContent = state.player.eliminated ? "Éliminé" : `♥ ${Number(state.player.lives ?? 0)}`;
     el.hudLives.classList.remove("hidden");
@@ -139,7 +149,7 @@ async function joinSession(pin, rawPseudo, { isReconnect = false } = {}) {
     }
 
     const newPlayer = {
-      pseudo, email: state.user.email || "", team, score: 0,
+      pseudo, email: state.user.email || "", team, score: 0, classement: 0,
       lives: Number(sessionData.modeConfig?.startingLives || 0),
       streak: 0, eliminated: false, answersCount: 0, avgResponseMs: 0, joinedAt: serverTimestamp()
     };
@@ -182,7 +192,10 @@ function handleSessionUpdate(session) {
   if (session.status === "finished") {
     clearInterval(state.timerInterval);
     el.endScore.textContent = `${state.player?.score ?? 0} pts`;
-    el.endRank.textContent = `Questions répondues : ${state.player?.answersCount ?? 0}`;
+    const rank = Number(state.player?.classement ?? 0);
+    el.endRank.textContent = rank > 0
+      ? `Classement : #${rank} • Questions répondues : ${state.player?.answersCount ?? 0}`
+      : `Questions répondues : ${state.player?.answersCount ?? 0}`;
     setActiveScreen("end"); return;
   }
   const idx = session.currentIndex;

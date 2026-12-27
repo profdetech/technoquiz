@@ -161,6 +161,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .input-pin { text-align: center; font-size: 1.5rem; font-weight: 800; letter-spacing: 0.25em; }
 
 .badge-pseudo { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.45); color: #e0f2fe; }
+.badge-rank { background: rgba(168, 85, 247, 0.2); border-color: rgba(168, 85, 247, 0.5); color: #f3e8ff; }
 .badge-score { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.5); color: #fef3c7; }
 .badge-lives { background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.5); color: #ffe4e6; }
 

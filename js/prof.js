@@ -347,10 +347,26 @@ async function applyScoresBatchAndReveal(pin, session, questionIndex, question) 
 
   const evaluations = applyTieBreak(rawEvaluations, { tieBonus: Number(modeConfig.tieBonus ?? 0) });
 
+  // Calcul du classement après cette question (gère les égalités : 1, 1, 3)
+  const projectedPlayers = state.players.map((player) => {
+    const ev = evaluations.find((e) => e.uid === player.uid);
+    if (!ev) return player;
+    return {
+      ...player,
+      score: Number(ev.score ?? player.score ?? 0),
+      eliminated: Boolean(ev.eliminated),
+      totalElapsedMs: Number(ev.totalElapsedMs ?? player.totalElapsedMs ?? 0),
+      streak: Number(ev.streak ?? player.streak ?? 0)
+    };
+  });
+  const rankedAfter = computeLeaderboard(projectedPlayers);
+  const rankByUid = new Map(rankedAfter.map((p) => [p.uid, p.rank]));
+
   for (const update of evaluations) {
     if (!update.uid) continue;
     const playerUpdate = {
       score: increment(Number(update.pointsEarned ?? 0)),
+      classement: Number(rankByUid.get(update.uid) ?? 0),
       lives: Number(update.lives ?? 0),
       streak: Number(update.streak ?? 0),
       eliminated: Boolean(update.eliminated),
@@ -412,7 +428,9 @@ function renderLobbyPlayers() {
 
 function renderLeaderboards() {
   const ranked = computeLeaderboard(state.players);
-  const liveHtml = ranked.map((p) => `<li><span>#${p.rank} ${escapeHtml(p.pseudo)}${p.eliminated ? " (éliminé)" : ""}</span><strong>${p.score ?? 0} pts</strong></li>`).join("");
+  const liveHtml = ranked
+    .map((p) => `<li title="${escapeHtml(p.email || "")}"><span>#${p.rank} ${escapeHtml(p.pseudo)}${p.eliminated ? " (éliminé)" : ""}</span><strong>${p.score ?? 0} pts</strong></li>`)
+    .join("");
   el.liveLeaderboard.innerHTML = liveHtml;
 
   if (el.finalPodium) {
@@ -424,7 +442,7 @@ function renderLeaderboards() {
     ].filter((slot) => Boolean(slot.player));
 
     el.finalPodium.innerHTML = podiumOrder.map(({ player, place, medal }) => `
-      <div class="podium-slot podium-${place}">
+      <div class="podium-slot podium-${place}" title="${escapeHtml(player.email || "")}">
         <div class="podium-medal" aria-hidden="true">${medal}</div>
         <div class="podium-name">${escapeHtml(player.pseudo)}${player.eliminated ? " <small>(élim.)</small>" : ""}</div>
         <div class="podium-score">${player.score ?? 0} pts</div>
@@ -438,7 +456,7 @@ function renderLeaderboards() {
     el.finalRestTitle.classList.toggle("hidden", rest.length === 0);
   }
   el.finalLeaderboard.innerHTML = rest
-    .map((p) => `<li><span><strong>#${p.rank}</strong> ${escapeHtml(p.pseudo)}${p.eliminated ? " (éliminé)" : ""}</span><strong>${p.score ?? 0} pts</strong></li>`)
+    .map((p) => `<li title="${escapeHtml(p.email || "")}"><span><strong>#${p.rank}</strong> ${escapeHtml(p.pseudo)}${p.eliminated ? " (éliminé)" : ""}</span><strong>${p.score ?? 0} pts</strong></li>`)
     .join("");
   if (state.session?.gameMode === "team") {
     const teams = computeTeamStandings(state.players);
