@@ -65,7 +65,12 @@
             <label><input id="opt-late-join" type="checkbox" checked /> Autoriser les retardataires</label>
             <label><input id="opt-practice-out" type="checkbox" /> Continuer en entraînement après élimination</label>
             <label><input id="opt-auto-reveal" type="checkbox" /> Clôture auto à la fin du timer</label>
+            <label><input id="opt-auto-next" type="checkbox" /> Passage auto à la question suivante</label>
           </div>
+          <label id="auto-next-delay-field" class="field hidden">
+            <span>Délai avant la question suivante (secondes)</span>
+            <input id="auto-next-delay-input" type="number" min="3" max="120" value="10" />
+          </label>
           <label id="teams-field" class="field hidden">
             <span>Nombre d'équipes</span>
             <input id="teams-count-input" type="number" min="2" max="4" value="2" />
@@ -106,6 +111,7 @@
       </div>
       <div class="controls-row">
         <button id="btn-force-reveal" type="button" class="warning">Forcer la révélation (Espace / →)</button>
+        <button id="btn-pause-auto" type="button" class="secondary hidden">Pause</button>
         <button id="btn-next-question" type="button" class="primary hidden">Question suivante (Espace / →)</button>
         <button id="btn-finish-quiz" type="button" class="secondary hidden">Terminer et afficher le podium</button>
       </div>

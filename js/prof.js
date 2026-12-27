@@ -11,7 +11,7 @@ const db = getFirestore(app);
 const state = {
   user: null, banks: [], loadedBanks: [], pin: null, session: null, players: [],
   currentAnswers: new Map(), unsubSession: null, unsubPlayers: null, unsubAnswers: null,
-  timerInterval: null, batchAppliedForIndex: -1
+  timerInterval: null, autoNextInterval: null, autoNextRemainingSec: 0, autoNextPaused: false, batchAppliedForIndex: -1
 };
 
 const el = {
@@ -35,6 +35,9 @@ const el = {
   optLateJoin: document.getElementById("opt-late-join"),
   optPracticeOut: document.getElementById("opt-practice-out"),
   optAutoReveal: document.getElementById("opt-auto-reveal"),
+  optAutoNext: document.getElementById("opt-auto-next"),
+  autoNextDelayField: document.getElementById("auto-next-delay-field"),
+  autoNextDelayInput: document.getElementById("auto-next-delay-input"),
   btnCreate: document.getElementById("btn-create-session"),
   lobbyPin: document.getElementById("lobby-pin"),
   lobbyMeta: document.getElementById("lobby-meta"),
@@ -52,6 +55,7 @@ const el = {
   qCorrection: document.getElementById("q-correction"),
   qExplanation: document.getElementById("q-explanation"),
   btnForceReveal: document.getElementById("btn-force-reveal"),
+  btnPauseAuto: document.getElementById("btn-pause-auto"),
   btnNextQuestion: document.getElementById("btn-next-question"),
   btnFinishQuiz: document.getElementById("btn-finish-quiz"),
   liveLeaderboard: document.getElementById("live-leaderboard"),
@@ -77,6 +81,49 @@ function cleanupListeners() {
   state.unsubSession?.(); state.unsubPlayers?.(); state.unsubAnswers?.();
   state.unsubSession = state.unsubPlayers = state.unsubAnswers = null;
   clearInterval(state.timerInterval); state.timerInterval = null;
+  stopAutoNextTimer();
+}
+
+function stopAutoNextTimer() {
+  clearInterval(state.autoNextInterval);
+  state.autoNextInterval = null;
+  state.autoNextPaused = false;
+  if (el.btnPauseAuto) {
+    el.btnPauseAuto.classList.add("hidden");
+    el.btnPauseAuto.textContent = "Pause";
+  }
+  if (el.btnNextQuestion) el.btnNextQuestion.textContent = "Question suivante (Espace / →)";
+  if (el.btnFinishQuiz) el.btnFinishQuiz.textContent = "Terminer et afficher le podium";
+}
+
+function startAutoNextTimer(delaySec, isLast) {
+  stopAutoNextTimer();
+  state.autoNextRemainingSec = Math.max(3, Number(delaySec) || 10);
+  state.autoNextPaused = false;
+  if (el.btnPauseAuto) {
+    el.btnPauseAuto.classList.remove("hidden");
+    el.btnPauseAuto.textContent = "Pause";
+  }
+  const updateLabel = () => {
+    const suffix = state.autoNextPaused ? "en pause" : `${state.autoNextRemainingSec}s`;
+    if (isLast) {
+      el.btnFinishQuiz.textContent = `Terminer et afficher le podium (${suffix})`;
+    } else {
+      el.btnNextQuestion.textContent = `Question suivante (${suffix})`;
+    }
+  };
+  updateLabel();
+  state.autoNextInterval = setInterval(() => {
+    if (state.autoNextPaused || !state.session || state.session.status !== "reveal") return;
+    state.autoNextRemainingSec -= 1;
+    if (state.autoNextRemainingSec <= 0) {
+      stopAutoNextTimer();
+      if (isLast) finishQuiz();
+      else startQuestion((state.session?.currentIndex ?? 0) + 1);
+      return;
+    }
+    updateLabel();
+  }, 1000);
 }
 
 async function initCatalog() {
@@ -105,6 +152,7 @@ function syncStrategyUI() {
   document.querySelectorAll(".bank-quota").forEach((inp) => inp.classList.toggle("hidden", !isQuota));
 }
 function syncModeUI() { el.teamsField.classList.toggle("hidden", el.modeSelect.value !== "team"); }
+function syncAutoNextUI() { el.autoNextDelayField?.classList.toggle("hidden", !el.optAutoNext?.checked); }
 
 async function createSession() {
   clearError(); showWarning("");
@@ -138,6 +186,8 @@ async function createSession() {
       allowLateJoin: el.optLateJoin.checked,
       allowPracticeAfterOut: el.optPracticeOut.checked,
       autoReveal: el.optAutoReveal.checked,
+      autoNext: Boolean(el.optAutoNext?.checked),
+      autoNextDelaySec: Math.max(3, Number(el.autoNextDelayInput?.value) || 10),
       shuffleAnswers: el.optShuffleOptions.checked,
       startingLives: (gameMode === "three_lives" || gameMode === "survival") ? 3 : gameMode === "sudden_death" ? 1 : 0,
       lives: (gameMode === "three_lives" || gameMode === "survival") ? 3 : gameMode === "sudden_death" ? 1 : 0,
@@ -279,7 +329,11 @@ function renderSessionState(pin, session) {
           showWarning(`Survivants restants : ${survivorsCount} / ${state.players.length}`);
         }
       }
+      if (session.modeConfig?.autoNext && !state.autoNextInterval) {
+        startAutoNextTimer(session.modeConfig.autoNextDelaySec ?? 10, isLast);
+      }
     } else {
+      stopAutoNextTimer();
       startLocalTimer(session.questionStartedAt, session.timerSec, session.modeConfig?.autoReveal);
     }
     return;
@@ -493,6 +547,16 @@ document.addEventListener("keydown", (e) => {
 
 el.strategySelect.addEventListener("change", syncStrategyUI);
 el.modeSelect.addEventListener("change", syncModeUI);
+el.optAutoNext?.addEventListener("change", syncAutoNextUI);
+el.btnPauseAuto?.addEventListener("click", () => {
+  if (!state.autoNextInterval) return;
+  state.autoNextPaused = !state.autoNextPaused;
+  el.btnPauseAuto.textContent = state.autoNextPaused ? "Reprendre" : "Pause";
+  const isLast = (state.session?.currentIndex ?? 0) >= (state.session?.selectedQuestions?.length ?? 1) - 1;
+  const suffix = state.autoNextPaused ? "en pause" : `${state.autoNextRemainingSec}s`;
+  if (isLast) el.btnFinishQuiz.textContent = `Terminer et afficher le podium (${suffix})`;
+  else el.btnNextQuestion.textContent = `Question suivante (${suffix})`;
+});
 el.btnCreate.addEventListener("click", createSession);
 el.btnStart.addEventListener("click", () => startQuestion(0));
 el.btnForceReveal.addEventListener("click", triggerReveal);
