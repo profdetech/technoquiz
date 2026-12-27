@@ -87,9 +87,9 @@
       "left": ["CPU", "RAM", "SSD"],
       "right": ["Stockage permanent", "Calculs", "Mémoire volatile"],
       "pairs": [
-        [0, 1],
-        [1, 2],
-        [2, 0]
+        { "leftIndex": 0, "rightIndex": 1 },
+        { "leftIndex": 1, "rightIndex": 2 },
+        { "leftIndex": 2, "rightIndex": 0 }
       ],
       "explanation": "CPU = calculs, RAM = mémoire volatile, SSD = stockage permanent."
     },

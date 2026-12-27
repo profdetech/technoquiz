@@ -101,9 +101,9 @@
       "left": ["01000001", "00110000", "00001111"],
       "right": ["Caractère '0' (48)", "Valeur décimale 15", "Caractère 'A' (65)"],
       "pairs": [
-        [0, 2],
-        [1, 0],
-        [2, 1]
+        { "leftIndex": 0, "rightIndex": 2 },
+        { "leftIndex": 1, "rightIndex": 0 },
+        { "leftIndex": 2, "rightIndex": 1 }
       ],
       "explanation": "01000001 = 65 ('A'), 00110000 = 48 ('0'), 00001111 = 15."
     },

@@ -287,6 +287,12 @@ function formatCorrection(q) {
   if (q.type === "numeric") return `${q.answer} ${q.unit || ""} (±${q.tolerance || 0})`;
   if (q.type === "short_text" || q.type === "fill_blank") return (q.acceptedAnswers || []).join(" / ");
   if (q.type === "ordering") return (q.answer || []).map((i) => q.items?.[i]).join(" → ");
+  if (q.type === "matching") {
+    if (!Array.isArray(q.pairs) || q.pairs.length === 0 || !Array.isArray(q.left) || !Array.isArray(q.right)) return "Voir l'explication";
+    return q.pairs
+      .map((p) => `${escapeHtml(q.left[p.leftIndex] ?? "")} → ${escapeHtml(q.right[p.rightIndex] ?? "")}`)
+      .join(", ");
+  }
   return "Voir l'explication";
 }
 
