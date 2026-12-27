@@ -45,6 +45,7 @@ const el = {
   qControls: document.getElementById("q-controls"),
   btnSubmit: document.getElementById("btn-submit-answer"),
   submittedBanner: document.getElementById("submitted-banner"),
+  submittedTimeBadge: document.getElementById("submitted-time-badge"),
   revealPanel: document.getElementById("reveal-panel"),
   revealVerdict: document.getElementById("reveal-verdict"),
   revealDelta: document.getElementById("reveal-delta"),
@@ -212,6 +213,7 @@ function handleSessionUpdate(session) {
 
   if (state.submittedQuestionIndex !== idx) {
     state.hasSubmittedCurrent = false; state.submittedQuestionIndex = idx;
+    el.submittedTimeBadge?.classList.add("hidden");
     buildQuestionControls(question);
     renderMedia(question.media, session, idx);
   }
@@ -310,6 +312,10 @@ async function submitAnswer(e) {
     await setDoc(doc(db, "sessions", state.pin, "answers", `${idx}_${state.user.uid}`), {
       uid: state.user.uid, questionIndex: idx, value: storedValue, clientElapsedMs, betAmount, submittedAt: serverTimestamp()
     });
+    if (el.submittedTimeBadge) {
+      el.submittedTimeBadge.textContent = `⏱ ${(clientElapsedMs / 1000).toFixed(2).replace(".", ",")} s`;
+      el.submittedTimeBadge.classList.remove("hidden");
+    }
     el.answerForm.classList.add("hidden"); el.submittedBanner.classList.remove("hidden");
   } catch (err) { showError(getAuthErrorMessage(err) || "Envoi impossible."); }
 }
