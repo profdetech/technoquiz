@@ -9,10 +9,10 @@
 <body class="student-body">
   <header class="topbar">
     <div class="topbar-left">
-      <strong>Quiz Classe</strong>
-      <span id="hud-pseudo" class="badge hidden">—</span>
-      <span id="hud-score" class="badge hidden">0 pts</span>
-      <span id="hud-lives" class="badge hidden"></span>
+      <strong class="brand-title">🎮 Quiz Classe</strong>
+      <span id="hud-pseudo" class="badge badge-pseudo hidden">—</span>
+      <span id="hud-score" class="badge badge-score hidden">0 pts</span>
+      <span id="hud-lives" class="badge badge-lives hidden"></span>
     </div>
     <div class="topbar-actions">
       <button id="btn-leave" type="button" class="secondary hidden">Quitter</button>
@@ -24,31 +24,36 @@
     <p id="student-error" class="alert error hidden"></p>
     <p id="student-info" class="alert info hidden"></p>
 
-    <section id="join-panel" class="card">
+    <section id="join-panel" class="card student-card centered">
+      <div class="hero-icon" aria-hidden="true">🚀</div>
       <h1>Rejoindre la session</h1>
+      <p class="muted subtitle">Entre le code affiché au tableau et choisis ton pseudo !</p>
       <form id="join-form" class="stack">
         <label class="field">
-          <span>Code PIN</span>
-          <input id="pin-input" type="text" inputmode="numeric" maxlength="6" placeholder="Ex. 123456" required />
+          <span>🔢 Code PIN</span>
+          <input id="pin-input" class="input-big input-pin" type="text" inputmode="numeric" maxlength="6" placeholder="123456" required />
         </label>
         <label class="field">
-          <span>Pseudo (1 à 10 caractères)</span>
-          <input id="pseudo-input" type="text" maxlength="10" placeholder="Ex. Léa" required />
+          <span>✨ Pseudo (1 à 10 caractères)</span>
+          <input id="pseudo-input" class="input-big" type="text" maxlength="10" placeholder="Ex. Léa" required />
         </label>
         <label id="team-field" class="field hidden">
-          <span>Équipe</span>
-          <select id="team-select"></select>
+          <span>🛡️ Équipe</span>
+          <select id="team-select" class="input-big"></select>
         </label>
-        <button id="btn-join" type="submit" class="primary">Rejoindre</button>
+        <button id="btn-join" type="submit" class="primary large">C'est parti ! →</button>
       </form>
     </section>
 
-    <section id="waiting-panel" class="card centered hidden">
+    <section id="waiting-panel" class="card student-card centered hidden">
+      <div class="waiting-loader" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
       <h2>Salle d'attente</h2>
       <p id="waiting-text" class="muted">En attente du lancement par le professeur…</p>
     </section>
 
-    <section id="play-panel" class="card hidden">
+    <section id="play-panel" class="card student-card hidden">
       <div class="live-bar">
         <span id="q-index" class="badge">Question 1 / 1</span>
         <span id="q-timer" class="timer-badge">0s</span>
@@ -56,32 +61,33 @@
       <h2 id="q-prompt" class="prompt-student"></h2>
       <div id="q-media-wrap" class="media-wrap hidden">
         <img id="q-media" alt="Illustration de la question" class="zoomable" />
-        <small class="muted">Cliquer sur l'image pour agrandir</small>
+        <small class="muted">🔍 Cliquer sur l'image pour agrandir</small>
       </div>
       <form id="answer-form" class="stack">
         <label id="bet-wrap" class="field hidden">
-          <span>Mise (mode Pari, max <span id="bet-max">0</span> pts)</span>
-          <input id="bet-input" type="number" min="0" value="0" />
+          <span>🪙 Mise (mode Pari, max <span id="bet-max">0</span> pts)</span>
+          <input id="bet-input" class="input-big" type="number" min="0" value="0" />
         </label>
         <div id="q-controls" class="stack"></div>
-        <button id="btn-submit-answer" type="submit" class="primary">Valider la réponse</button>
+        <button id="btn-submit-answer" type="submit" class="primary large">Valider ma réponse ✓</button>
       </form>
-      <div id="submitted-banner" class="alert info hidden">
-        Réponse enregistrée. Patientez jusqu'à la correction…
+      <div id="submitted-banner" class="alert info centered hidden">
+        ✅ Réponse enregistrée ! Patiente jusqu'à la correction…
       </div>
       <div id="reveal-panel" class="reveal-box hidden">
         <h3 id="reveal-verdict"></h3>
-        <p id="reveal-delta"></p>
+        <p id="reveal-delta" class="reveal-delta"></p>
         <p><strong>Correction :</strong> <span id="reveal-answer"></span></p>
         <p id="reveal-explanation" class="muted"></p>
       </div>
     </section>
 
-    <section id="end-panel" class="card centered hidden">
-      <h2>Partie terminée</h2>
+    <section id="end-panel" class="card student-card centered hidden">
+      <div class="hero-icon" aria-hidden="true">🏆</div>
+      <h2>Partie terminée !</h2>
       <p id="end-score" class="score-giant">0 pts</p>
       <p id="end-rank" class="muted"></p>
-      <button id="btn-replay-join" type="button" class="primary">Rejoindre une autre session</button>
+      <button id="btn-replay-join" type="button" class="primary large">Rejoindre une autre session</button>
     </section>
   </main>
 

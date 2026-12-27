@@ -113,11 +113,16 @@
       <ol id="live-leaderboard" class="leaderboard"></ol>
     </section>
 
-    <section id="finish-panel" class="card hidden">
+    <section id="finish-panel" class="card centered hidden">
+      <div class="hero-icon" aria-hidden="true">🏆</div>
       <h1>Classement final</h1>
       <div id="teams-podium" class="hidden"></div>
-      <ol id="final-leaderboard" class="leaderboard podium"></ol>
-      <button id="btn-new-session" type="button" class="primary">Nouvelle session</button>
+      <div id="final-podium" class="podium-stage"></div>
+      <h2 id="final-rest-title" class="rest-title hidden">Suite du classement</h2>
+      <ol id="final-leaderboard" class="leaderboard"></ol>
+      <div class="finish-actions">
+        <button id="btn-new-session" type="button" class="primary large">Nouvelle session</button>
+      </div>
     </section>
   </main>
 

@@ -56,6 +56,8 @@ const el = {
   btnFinishQuiz: document.getElementById("btn-finish-quiz"),
   liveLeaderboard: document.getElementById("live-leaderboard"),
   teamsPodium: document.getElementById("teams-podium"),
+  finalPodium: document.getElementById("final-podium"),
+  finalRestTitle: document.getElementById("final-rest-title"),
   finalLeaderboard: document.getElementById("final-leaderboard"),
   btnNewSession: document.getElementById("btn-new-session"),
   btnFullscreen: document.getElementById("btn-fullscreen"),
@@ -410,9 +412,34 @@ function renderLobbyPlayers() {
 
 function renderLeaderboards() {
   const ranked = computeLeaderboard(state.players);
-  const html = ranked.map((p) => `<li><span>#${p.rank} ${escapeHtml(p.pseudo)}${p.eliminated ? " (éliminé)" : ""}</span><strong>${p.score ?? 0} pts</strong></li>`).join("");
-  el.liveLeaderboard.innerHTML = html;
-  el.finalLeaderboard.innerHTML = html;
+  const liveHtml = ranked.map((p) => `<li><span>#${p.rank} ${escapeHtml(p.pseudo)}${p.eliminated ? " (éliminé)" : ""}</span><strong>${p.score ?? 0} pts</strong></li>`).join("");
+  el.liveLeaderboard.innerHTML = liveHtml;
+
+  if (el.finalPodium) {
+    const top3 = ranked.slice(0, 3);
+    const podiumOrder = [
+      { player: top3[1], place: 2, medal: "🥈" },
+      { player: top3[0], place: 1, medal: "🥇" },
+      { player: top3[2], place: 3, medal: "🥉" }
+    ].filter((slot) => Boolean(slot.player));
+
+    el.finalPodium.innerHTML = podiumOrder.map(({ player, place, medal }) => `
+      <div class="podium-slot podium-${place}">
+        <div class="podium-medal" aria-hidden="true">${medal}</div>
+        <div class="podium-name">${escapeHtml(player.pseudo)}${player.eliminated ? " <small>(élim.)</small>" : ""}</div>
+        <div class="podium-score">${player.score ?? 0} pts</div>
+        <div class="podium-pedestal">#${player.rank}</div>
+      </div>
+    `).join("");
+  }
+
+  const rest = ranked.slice(3);
+  if (el.finalRestTitle) {
+    el.finalRestTitle.classList.toggle("hidden", rest.length === 0);
+  }
+  el.finalLeaderboard.innerHTML = rest
+    .map((p) => `<li><span><strong>#${p.rank}</strong> ${escapeHtml(p.pseudo)}${p.eliminated ? " (éliminé)" : ""}</span><strong>${p.score ?? 0} pts</strong></li>`)
+    .join("");
   if (state.session?.gameMode === "team") {
     const teams = computeTeamStandings(state.players);
     el.teamsPodium.classList.remove("hidden");
