@@ -87,7 +87,7 @@ export function evaluateQuestion(question, submittedValue) {
       const expectedPairs = Array.isArray(question.pairs) ? question.pairs : [];
       const givenPairs = Array.isArray(submittedValue) ? submittedValue : [];
       if (expectedPairs.length === 0) return { isCorrect: false, accuracy: 0 };
-      const key = (p) => `${Number(p[0])}:${Number(p[1])}`;
+      const key = (p) => `${Number(p.leftIndex ?? p[0])}:${Number(p.rightIndex ?? p[1])}`;
       const expectedSet = new Set(expectedPairs.map(key));
       const givenSet = new Set(givenPairs.map(key));
       let matches = 0;

@@ -312,13 +312,24 @@ function startLocalTimer(startedAtTs, timerSec, autoReveal) {
   state.timerInterval = setInterval(tick, 250);
 }
 
+// Les réponses « matching » sont stockées côté élève sous forme plate
+// (ex. ["0:2","1:0","2:1"]) car Firestore rejette les tableaux imbriqués.
+// On les reconvertit en paires [leftIndex, rightIndex] avant le scoring.
+function normalizeStoredAnswer(question, answer) {
+  if (!answer || question.type !== "matching" || !Array.isArray(answer.value)) return answer;
+  if (answer.value.every((item) => typeof item === "string")) {
+    return { ...answer, value: answer.value.map((s) => s.split(":").map(Number)) };
+  }
+  return answer;
+}
+
 async function applyScoresBatchIfNeeded(pin, session, questionIndex, question) {
   if (state.batchAppliedForIndex === questionIndex) return;
   state.batchAppliedForIndex = questionIndex;
   const batch = writeBatch(db);
   const modeConfig = { ...(session.modeConfig || {}), questionIndex, totalQuestions: session.selectedQuestions.length };
   for (const player of state.players) {
-    const answer = state.currentAnswers.get(player.uid) || null;
+    const answer = normalizeStoredAnswer(question, state.currentAnswers.get(player.uid) || null);
     const update = computeScoreUpdate({ mode: session.gameMode, question, answer, player, modeConfig });
     batch.update(doc(db, "sessions", pin, "players", player.uid), {
       score: update.score, lives: update.lives, streak: update.streak,
