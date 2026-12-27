@@ -28,6 +28,7 @@ const el = {
   poolCountField: document.getElementById("pool-count-field"),
   poolCountInput: document.getElementById("pool-count-input"),
   modeSelect: document.getElementById("mode-select"),
+  themeSelect: document.getElementById("theme-select"),
   teamsField: document.getElementById("teams-field"),
   teamsCountInput: document.getElementById("teams-count-input"),
   optShuffleOrder: document.getElementById("opt-shuffle-order"),
@@ -260,6 +261,7 @@ const payload = sanitizeFirestoreValue({
   ownerUid: state.user.uid,
   status: "lobby",
   gameMode,
+  theme: el.themeSelect?.value || "default",
   modeConfig,
   currentIndex: 0,
   timerSec: questions[0]?.timerSec || 20,
@@ -313,7 +315,13 @@ function attachAnswersListenerForQuestion(pin, questionIndex) {
   });
 }
 
+function applyTheme(themeKey) {
+  if (!themeKey || themeKey === "default") document.body.removeAttribute("data-theme");
+  else document.body.dataset.theme = themeKey;
+}
+
 function renderSessionState(pin, session) {
+  applyTheme(session.theme || "default");
   el.pinBadge.textContent = `PIN : ${pin}`;
   el.pinBadge.classList.remove("hidden");
   el.statusBadge.textContent = session.status;
@@ -621,6 +629,7 @@ document.addEventListener("keydown", (e) => {
 
 el.strategySelect.addEventListener("change", syncStrategyUI);
 el.modeSelect.addEventListener("change", syncModeUI);
+el.themeSelect?.addEventListener("change", () => applyTheme(el.themeSelect.value));
 el.optAutoNext?.addEventListener("change", syncAutoNextUI);
 el.btnPauseAuto?.addEventListener("click", () => {
   if (!state.autoNextInterval) return;

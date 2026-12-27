@@ -20,10 +20,193 @@ html, body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--bg-pattern, none);
+  background-size: var(--bg-size, auto);
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   line-height: 1.5;
+  transition: background-color 0.25s ease, color 0.2s ease;
+}
+
+/* =====================================================================
+   THÈMES VISUELS DÉCOUPLÉS DE gameMode (data-theme sur <body>)
+   ===================================================================== */
+body[data-theme="voxel_craft"] {
+  --bg: #2e3b28;
+  --bg-pattern: linear-gradient(45deg, rgba(255,255,255,0.03) 25%, transparent 25%),
+                linear-gradient(-45deg, rgba(255,255,255,0.03) 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, rgba(0,0,0,0.08) 75%),
+                linear-gradient(-45deg, transparent 75%, rgba(0,0,0,0.08) 75%);
+  --bg-size: 32px 32px;
+  --surface: #4a3f35;
+  --surface-2: #5c5346;
+  --text: #f5f5f0;
+  --muted: #d6cfc2;
+  --border: #26201a;
+  --primary: #65a30d;
+  --primary-text: #0f172a;
+  --radius: 4px;
+}
+
+body[data-theme="battle_bus"] {
+  --bg: #0c4a6e;
+  --bg-pattern: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.35), transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(250, 204, 21, 0.18), transparent 45%);
+  --bg-size: 100% 100%;
+  --surface: #0f2942;
+  --surface-2: #163d61;
+  --text: #f8fafc;
+  --muted: #bae6fd;
+  --border: #38bdf8;
+  --primary: #facc15;
+  --primary-text: #0f172a;
+  --radius: 10px;
+}
+
+body[data-theme="cyber_heist"] {
+  --bg: #090d16;
+  --bg-pattern: repeating-linear-gradient(0deg, rgba(34, 211, 238, 0.03) 0px, rgba(34, 211, 238, 0.03) 1px, transparent 1px, transparent 3px);
+  --bg-size: 100% 4px;
+  --surface: #111827;
+  --surface-2: #1f2937;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --border: #22d3ee;
+  --primary: #22d3ee;
+  --primary-text: #082f49;
+  --radius: 6px;
+}
+
+body[data-theme="dungeon_run"] {
+  --bg: #1e102b;
+  --bg-pattern: radial-gradient(circle at 50% 0%, rgba(168, 85, 247, 0.25), transparent 60%);
+  --bg-size: 100% 100%;
+  --surface: #2d1b3d;
+  --surface-2: #3c2552;
+  --text: #fdf4e3;
+  --muted: #d8c3e8;
+  --border: #d97706;
+  --primary: #f59e0b;
+  --primary-text: #14091f;
+  --radius: 8px;
+}
+
+body[data-theme="grand_prix"] {
+  --bg: #18181b;
+  --bg-pattern: linear-gradient(90deg, rgba(255,255,255,0.03) 50%, transparent 50%);
+  --bg-size: 40px 40px;
+  --surface: #27272a;
+  --surface-2: #3f3f46;
+  --text: #fafafa;
+  --muted: #d4d4d8;
+  --border: #ef4444;
+  --primary: #ef4444;
+  --primary-text: #ffffff;
+  --radius: 12px;
+}
+
+body[data-theme="co_op_raid"] {
+  --bg: #0f172a;
+  --bg-pattern: radial-gradient(circle at 80% 15%, rgba(245, 158, 11, 0.16), transparent 45%);
+  --bg-size: 100% 100%;
+  --surface: #1e293b;
+  --surface-2: #334155;
+  --text: #f1f5f9;
+  --muted: #cbd5e1;
+  --border: #475569;
+  --primary: #f59e0b;
+  --primary-text: #0f172a;
+  --radius: 14px;
+}
+
+body[data-theme="treasure_vault"] {
+  --bg: #0b192c;
+  --bg-pattern: radial-gradient(circle at 25% 15%, rgba(245, 158, 11, 0.18), transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(180, 83, 9, 0.22), transparent 50%);
+  --bg-size: 100% 100%;
+  --surface: #132844;
+  --surface-2: #1b365a;
+  --text: #fef3c7;
+  --muted: #fcd34d;
+  --border: #d97706;
+  --primary: #f59e0b;
+  --primary-text: #0b192c;
+  --radius: 12px;
+}
+
+body[data-theme="sniper_scope"] {
+  --bg: #111827;
+  --bg-pattern: linear-gradient(rgba(16, 185, 129, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(16, 185, 129, 0.06) 1px, transparent 1px);
+  --bg-size: 28px 28px;
+  --surface: #1f2937;
+  --surface-2: #283548;
+  --text: #f3f4f6;
+  --muted: #6ee7b7;
+  --border: rgba(16, 185, 129, 0.55);
+  --primary: #10b981;
+  --primary-text: #06281c;
+  --radius: 4px;
+}
+
+body[data-theme="casino_royale"] {
+  --bg: #064e3b;
+  --bg-pattern: radial-gradient(circle at 50% 35%, rgba(16, 185, 129, 0.22), transparent 60%);
+  --bg-size: 100% 100%;
+  --surface: #0a3a2d;
+  --surface-2: #0f5240;
+  --text: #f8fafc;
+  --muted: #a7f3d0;
+  --border: #eab308;
+  --primary: #dc2626;
+  --primary-text: #ffffff;
+  --radius: 14px;
+}
+
+body[data-theme="splat_arena"] {
+  --bg: #0f172a;
+  --bg-pattern: radial-gradient(circle at 12% 20%, rgba(6, 182, 212, 0.25), transparent 40%),
+                radial-gradient(circle at 88% 80%, rgba(244, 63, 94, 0.25), transparent 40%);
+  --bg-size: 100% 100%;
+  --surface: #1e293b;
+  --surface-2: #2b3a52;
+  --text: #f8fafc;
+  --muted: #cbd5e1;
+  --border: #06b6d4;
+  --primary: #06b6d4;
+  --primary-text: #082f49;
+  --radius: 16px;
+}
+
+body[data-theme="retro_8bit"] {
+  --bg: #1a103c;
+  --bg-pattern: linear-gradient(rgba(34, 211, 238, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(250, 204, 21, 0.08) 1px, transparent 1px);
+  --bg-size: 24px 24px;
+  --surface: #28195a;
+  --surface-2: #362277;
+  --text: #fefce8;
+  --muted: #a5f3fc;
+  --border: #22d3ee;
+  --primary: #facc15;
+  --primary-text: #1a103c;
+  --radius: 4px;
+}
+
+body[data-theme="lab_blueprint"] {
+  --bg: #0c2d57;
+  --bg-pattern: linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+  --bg-size: 26px 26px;
+  --surface: #123c73;
+  --surface-2: #184c8f;
+  --text: #ffffff;
+  --muted: #dbeafe;
+  --border: rgba(255, 255, 255, 0.8);
+  --primary: #f59e0b;
+  --primary-text: #0c2d57;
+  --radius: 6px;
 }
 
 .hidden { display: none !important; }

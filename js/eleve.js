@@ -185,6 +185,8 @@ function attachListeners(pin) {
 }
 
 function handleSessionUpdate(session) {
+  if (session.theme && session.theme !== "default") document.body.dataset.theme = session.theme;
+  else document.body.removeAttribute("data-theme");
   if (session.status === "lobby") {
     clearInterval(state.timerInterval); state.lateJoinWaitingNext = false;
     el.waitingText.textContent = "Connecté ! En attente du lancement…";
