@@ -45,14 +45,24 @@ export function watchAuth(callback) {
  */
 export function getAuthErrorMessage(error) {
   const code = error?.code || "";
-  if (code === "permission-denied") {
-    return "Accès refusé : utilisez votre compte établissement autorisé.";
+  console.error("[AuthError]", code, error);
+
+  switch (code) {
+    case "permission-denied":
+      return "Accès refusé : utilisez votre compte établissement autorisé.";
+    case "auth/popup-closed-by-user":
+      return "Connexion annulée.";
+    case "auth/popup-blocked":
+      return "Fenêtre de connexion bloquée par le navigateur. Autorisez les popups pour ce site.";
+    case "auth/unauthorized-domain":
+      return "Domaine non autorisé dans Firebase Authentication.";
+    case "auth/operation-not-allowed":
+      return "Connexion Google non activée dans Firebase Authentication.";
+    case "auth/network-request-failed":
+      return "Problème réseau. Vérifiez la connexion et réessayez.";
+    default:
+      return code
+        ? `Connexion impossible (${code}).`
+        : "Impossible de vous connecter pour le moment.";
   }
-  if (code === "auth/popup-closed-by-user") {
-    return "Connexion annulée.";
-  }
-  if (code === "auth/network-request-failed") {
-    return "Problème réseau. Vérifiez la connexion et réessayez.";
-  }
-  return "Impossible de vous connecter pour le moment.";
 }
