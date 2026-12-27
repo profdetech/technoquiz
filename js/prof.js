@@ -1,10 +1,10 @@
 import {
-  getFirestore, doc, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, writeBatch, serverTimestamp
+  getFirestore, doc, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, writeBatch, serverTimestamp, increment
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { app } from "./firebase-config.js";
 import { watchAuth, logout, getAuthErrorMessage } from "./auth.js";
 import { loadManifest, loadBanks, buildSessionSnapshot } from "./bank-loader.js";
-import { computeScoreUpdate, comparePlayersForRanking, computeTeamStandings } from "./scoring.js";
+import { computeScoreUpdate, applyTieBreak, computeLeaderboard, isSurvivalMode, computeTeamStandings } from "./scoring.js";
 
 const db = getFirestore(app);
 
@@ -137,7 +137,9 @@ async function createSession() {
       allowPracticeAfterOut: el.optPracticeOut.checked,
       autoReveal: el.optAutoReveal.checked,
       shuffleAnswers: el.optShuffleOptions.checked,
-      startingLives: gameMode === "three_lives" ? 3 : gameMode === "sudden_death" ? 1 : 0,
+      startingLives: (gameMode === "three_lives" || gameMode === "survival") ? 3 : gameMode === "sudden_death" ? 1 : 0,
+      lives: (gameMode === "three_lives" || gameMode === "survival") ? 3 : gameMode === "sudden_death" ? 1 : 0,
+      eliminateOnZeroLives: isSurvivalMode(gameMode),
       teamsCount: gameMode === "team" ? Number(el.teamsCountInput.value) || 2 : 0,
       bossMultiplier: 2,
       graceMs: 250
@@ -267,7 +269,14 @@ function renderSessionState(pin, session) {
       clearInterval(state.timerInterval);
       el.qCorrection.textContent = formatCorrection(question);
       el.qExplanation.textContent = question.explanation || "";
-      applyScoresBatchIfNeeded(pin, session, idx, question);
+      if (isSurvivalMode(session.gameMode)) {
+        const survivorsCount = state.players.filter((p) => !p.eliminated).length;
+        if (survivorsCount === 0 && state.players.length > 0) {
+          showWarning("Aucun survivant restant ! Vous pouvez terminer la partie.");
+        } else {
+          showWarning(`Survivants restants : ${survivorsCount} / ${state.players.length}`);
+        }
+      }
     } else {
       startLocalTimer(session.questionStartedAt, session.timerSec, session.modeConfig?.autoReveal);
     }
@@ -323,23 +332,49 @@ function normalizeStoredAnswer(question, answer) {
   return answer;
 }
 
-async function applyScoresBatchIfNeeded(pin, session, questionIndex, question) {
+async function applyScoresBatchAndReveal(pin, session, questionIndex, question) {
   if (state.batchAppliedForIndex === questionIndex) return;
   state.batchAppliedForIndex = questionIndex;
   const batch = writeBatch(db);
   const modeConfig = { ...(session.modeConfig || {}), questionIndex, totalQuestions: session.selectedQuestions.length };
-  for (const player of state.players) {
+
+  const rawEvaluations = state.players.map((player) => {
     const answer = normalizeStoredAnswer(question, state.currentAnswers.get(player.uid) || null);
-    const update = computeScoreUpdate({ mode: session.gameMode, question, answer, player, modeConfig });
-    batch.update(doc(db, "sessions", pin, "players", player.uid), {
-      score: update.score, lives: update.lives, streak: update.streak,
-      eliminated: update.eliminated, answersCount: update.answersCount, avgResponseMs: update.avgResponseMs
-    });
+    return computeScoreUpdate({ mode: session.gameMode, question, answer, player, modeConfig });
+  });
+
+  const evaluations = applyTieBreak(rawEvaluations, { tieBonus: Number(modeConfig.tieBonus ?? 0) });
+
+  for (const update of evaluations) {
+    if (!update.uid) continue;
+    const playerUpdate = {
+      score: increment(Number(update.pointsEarned ?? 0)),
+      lives: Number(update.lives ?? 0),
+      streak: Number(update.streak ?? 0),
+      eliminated: Boolean(update.eliminated),
+      lastAnsweredIndex: Number(questionIndex),
+      lastAnswerCorrect: Boolean(update.isCorrect),
+      answersCount: Number(update.answersCount ?? 0),
+      avgResponseMs: Number(update.avgResponseMs ?? 0),
+      totalElapsedMs: Number(update.totalElapsedMs ?? 0)
+    };
+    if (update.newlyEliminated) {
+      playerUpdate.eliminatedAtIndex = Number(questionIndex);
+    }
+    batch.update(doc(db, "sessions", pin, "players", update.uid), playerUpdate);
   }
+
+  batch.update(doc(db, "sessions", pin), {
+    status: "reveal",
+    revealedAt: serverTimestamp()
+  });
+
   try {
     await batch.commit();
   } catch (err) {
-    console.error("[applyScoresBatch] Échec du writeBatch des scores :", err);
+    state.batchAppliedForIndex = -1;
+    console.error("[Scoring/Batch]", err?.code || "unknown", err);
+    showError(`Erreur Firestore lors du calcul des scores (${err?.code || "inconnue"}). Réessayez.`);
   }
 }
 
@@ -351,7 +386,13 @@ async function startQuestion(index) {
     status: "question", currentIndex: index, timerSec: question.timerSec || 20, questionStartedAt: serverTimestamp()
   });
 }
-async function triggerReveal() { if (state.pin && state.session?.status === "question") await updateDoc(doc(db, "sessions", state.pin), { status: "reveal" }); }
+async function triggerReveal() {
+  if (!state.pin || !state.session || state.session.status !== "question") return;
+  const idx = state.session.currentIndex;
+  const question = state.session.selectedQuestions?.[idx];
+  if (!question) return;
+  await applyScoresBatchAndReveal(state.pin, state.session, idx, question);
+}
 async function finishQuiz() { if (state.pin) await updateDoc(doc(db, "sessions", state.pin), { status: "finished" }); }
 
 function renderLobbyPlayers() {
@@ -368,8 +409,8 @@ function renderLobbyPlayers() {
 }
 
 function renderLeaderboards() {
-  const sorted = [...state.players].sort(comparePlayersForRanking);
-  const html = sorted.map((p, i) => `<li><span>#${i + 1} ${escapeHtml(p.pseudo)}${p.eliminated ? " (éliminé)" : ""}</span><strong>${p.score ?? 0} pts</strong></li>`).join("");
+  const ranked = computeLeaderboard(state.players);
+  const html = ranked.map((p) => `<li><span>#${p.rank} ${escapeHtml(p.pseudo)}${p.eliminated ? " (éliminé)" : ""}</span><strong>${p.score ?? 0} pts</strong></li>`).join("");
   el.liveLeaderboard.innerHTML = html;
   el.finalLeaderboard.innerHTML = html;
   if (state.session?.gameMode === "team") {

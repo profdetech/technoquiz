@@ -3,6 +3,7 @@ export const GAME_MODES = [
   "speed",
   "sudden_death",
   "three_lives",
+  "survival",
   "bet",
   "combo",
   "precision",
@@ -12,7 +13,7 @@ export const GAME_MODES = [
   "hybrid_streak_speed"
 ];
 
-function normalizeText(value) {
+export function normalizeText(value) {
   if (typeof value !== "string") return "";
   return value
     .normalize("NFD")
@@ -20,6 +21,44 @@ function normalizeText(value) {
     .toLowerCase()
     .replace(/\s+/g, " ")
     .trim();
+}
+
+function normalizeMatchingPair(pair) {
+  if (pair === null || pair === undefined) return null;
+  if (typeof pair === "string") {
+    const [l, r] = pair.split(":");
+    const leftIndex = Number(l);
+    const rightIndex = Number(r);
+    if (Number.isNaN(leftIndex) || Number.isNaN(rightIndex)) return null;
+    return `${leftIndex}:${rightIndex}`;
+  }
+  if (Array.isArray(pair)) {
+    const leftIndex = Number(pair[0]);
+    const rightIndex = Number(pair[1]);
+    if (Number.isNaN(leftIndex) || Number.isNaN(rightIndex)) return null;
+    return `${leftIndex}:${rightIndex}`;
+  }
+  if (typeof pair === "object") {
+    if (Array.isArray(pair.nestedItems)) {
+      const leftIndex = Number(pair.nestedItems[0]);
+      const rightIndex = Number(pair.nestedItems[1]);
+      if (Number.isNaN(leftIndex) || Number.isNaN(rightIndex)) return null;
+      return `${leftIndex}:${rightIndex}`;
+    }
+    const leftIndex = Number(pair.leftIndex);
+    const rightIndex = Number(pair.rightIndex);
+    if (Number.isNaN(leftIndex) || Number.isNaN(rightIndex)) return null;
+    return `${leftIndex}:${rightIndex}`;
+  }
+  return null;
+}
+
+function extractMatchingArray(raw) {
+  if (Array.isArray(raw)) return raw;
+  if (raw && typeof raw === "object" && Array.isArray(raw.nestedItems)) {
+    return raw.nestedItems;
+  }
+  return [];
 }
 
 export function evaluateQuestion(question, submittedValue) {
@@ -33,7 +72,9 @@ export function evaluateQuestion(question, submittedValue) {
       return { isCorrect: ok, accuracy: ok ? 1 : 0 };
     }
     case "true_false": {
-      const ok = Boolean(submittedValue) === Boolean(question.answer);
+      const ok = typeof submittedValue === "boolean" && typeof question.answer === "boolean"
+        ? submittedValue === question.answer
+        : Boolean(submittedValue) === Boolean(question.answer);
       return { isCorrect: ok, accuracy: ok ? 1 : 0 };
     }
     case "qcm_multi": {
@@ -61,7 +102,9 @@ export function evaluateQuestion(question, submittedValue) {
       return { isCorrect: ok, accuracy: ok ? 1 : 0 };
     }
     case "numeric": {
-      const num = Number(String(submittedValue).replace(",", "."));
+      const rawStr = String(submittedValue).trim().replace(",", ".");
+      if (rawStr === "") return { isCorrect: false, accuracy: 0 };
+      const num = Number(rawStr);
       const target = Number(question.answer);
       const tol = Math.max(0, Number(question.tolerance ?? 0));
       if (Number.isNaN(num) || Number.isNaN(target)) {
@@ -84,12 +127,12 @@ export function evaluateQuestion(question, submittedValue) {
       return { isCorrect: isExact, accuracy: matches / expected.length };
     }
     case "matching": {
-      const expectedPairs = Array.isArray(question.pairs) ? question.pairs : [];
-      const givenPairs = Array.isArray(submittedValue) ? submittedValue : [];
+      const expectedPairs = extractMatchingArray(question.pairs);
+      const givenPairs = extractMatchingArray(submittedValue);
       if (expectedPairs.length === 0) return { isCorrect: false, accuracy: 0 };
-      const key = (p) => `${Number(p.leftIndex ?? p[0])}:${Number(p.rightIndex ?? p[1])}`;
-      const expectedSet = new Set(expectedPairs.map(key));
-      const givenSet = new Set(givenPairs.map(key));
+      const expectedSet = new Set(expectedPairs.map(normalizeMatchingPair).filter(Boolean));
+      const givenSet = new Set(givenPairs.map(normalizeMatchingPair).filter(Boolean));
+      if (expectedSet.size === 0) return { isCorrect: false, accuracy: 0 };
       let matches = 0;
       for (const k of givenSet) {
         if (expectedSet.has(k)) matches++;
@@ -109,9 +152,14 @@ export function computeSpeedFactor(elapsedMs, timerSec, graceMs = 250) {
   return Math.max(0, Math.min(1, 1 - effectiveElapsed / durationMs));
 }
 
-export function computeStreakMultiplier(streak) {
+export function computeStreakMultiplier(streak, streakCap = 6, step = 0.15) {
   const s = Math.max(0, Number(streak) || 0);
-  return 1 + Math.min(s, 6) * 0.15;
+  const cap = Math.max(0, Number(streakCap) || 6);
+  return 1 + Math.min(s, cap) * step;
+}
+
+export function isSurvivalMode(mode) {
+  return mode === "survival" || mode === "three_lives" || mode === "sudden_death";
 }
 
 export function computeScoreUpdate({
@@ -125,13 +173,23 @@ export function computeScoreUpdate({
   const allowPracticeAfterOut = Boolean(modeConfig.allowPracticeAfterOut);
   const basePoints = Math.max(0, Number(question?.points ?? 1000));
   const timerSec = Math.max(5, Number(question?.timerSec ?? 20));
+  const questionIndex = Number.isInteger(modeConfig.questionIndex) ? modeConfig.questionIndex : 0;
+
+  const initialLives = Number(modeConfig.lives ?? modeConfig.startingLives ?? (mode === "sudden_death" ? 1 : 3));
+  const eliminateOnZeroLives = modeConfig.eliminateOnZeroLives !== false;
+  const scorePenalty = Number(modeConfig.scorePenalty ?? modeConfig.pointsOnElimination ?? 0);
+  const streakCap = Number(modeConfig.streakCap ?? 6);
+  const pointsFloor = Math.max(0, Number(modeConfig.pointsFloor ?? modeConfig.minPoints ?? 0));
 
   const prevScore = Math.max(0, Number(player?.score ?? 0));
-  const prevLives = Math.max(0, Number(player?.lives ?? 3));
+  const prevLives = player?.lives !== undefined && player?.lives !== null
+    ? Math.max(0, Number(player.lives))
+    : (isSurvivalMode(mode) ? initialLives : 0);
   const prevStreak = Math.max(0, Number(player?.streak ?? 0));
   const prevEliminated = Boolean(player?.eliminated);
   const prevCount = Math.max(0, Number(player?.answersCount ?? 0));
   const prevAvgMs = Math.max(0, Number(player?.avgResponseMs ?? 0));
+  const prevTotalMs = Math.max(0, Number(player?.totalElapsedMs ?? 0));
 
   const hasAnswered = Boolean(answer);
   const elapsedMs = hasAnswered ? Math.max(0, Number(answer.clientElapsedMs ?? timerSec * 1000)) : timerSec * 1000;
@@ -139,26 +197,36 @@ export function computeScoreUpdate({
   const speedFactor = hasAnswered ? computeSpeedFactor(elapsedMs, timerSec, graceMs) : 0;
 
   const nextAnswersCount = hasAnswered ? prevCount + 1 : prevCount;
+  const nextTotalElapsedMs = hasAnswered ? prevTotalMs + elapsedMs : prevTotalMs;
   const nextAvgResponseMs = hasAnswered
     ? Math.round((prevAvgMs * prevCount + elapsedMs) / nextAnswersCount)
     : prevAvgMs;
 
-  if (prevEliminated && !allowPracticeAfterOut) {
+  if (prevEliminated) {
     return {
+      uid: player?.uid ?? "",
       pointsDelta: 0,
+      pointsEarned: 0,
       isCorrect: evalResult.isCorrect,
       accuracy: evalResult.accuracy,
       score: prevScore,
       lives: prevLives,
       streak: 0,
       eliminated: true,
+      newlyEliminated: false,
+      eliminatedAtIndex: player?.eliminatedAtIndex ?? null,
+      lastAnsweredIndex: questionIndex,
+      lastAnswerCorrect: evalResult.isCorrect,
+      hasAnswered,
+      clientElapsedMs: elapsedMs,
+      totalElapsedMs: nextTotalElapsedMs,
       answersCount: nextAnswersCount,
       avgResponseMs: nextAvgResponseMs
     };
   }
 
   const nextStreak = evalResult.isCorrect ? prevStreak + 1 : 0;
-  const streakMult = computeStreakMultiplier(evalResult.isCorrect ? nextStreak : 0);
+  const streakMult = computeStreakMultiplier(evalResult.isCorrect ? nextStreak : 0, streakCap);
 
   let pointsDelta = 0;
   let nextLives = prevLives;
@@ -177,9 +245,15 @@ export function computeScoreUpdate({
     case "combo":
       pointsDelta = evalResult.isCorrect ? Math.round(basePoints * streakMult) : 0;
       break;
-    case "hybrid_streak_speed":
-      pointsDelta = evalResult.isCorrect ? Math.round(basePoints * (0.6 + 0.4 * speedFactor) * streakMult) : 0;
+    case "hybrid_streak_speed": {
+      if (evalResult.isCorrect) {
+        const raw = Math.round(basePoints * (0.6 + 0.4 * speedFactor) * streakMult);
+        pointsDelta = Math.max(pointsFloor, raw);
+      } else {
+        pointsDelta = 0;
+      }
       break;
+    }
     case "bet": {
       const rawBet = Number(answer?.betAmount ?? 0);
       const bet = Math.max(0, Math.min(prevScore, Number.isFinite(rawBet) ? rawBet : 0));
@@ -187,10 +261,9 @@ export function computeScoreUpdate({
       break;
     }
     case "boss": {
-      const qIndex = Number(modeConfig.questionIndex ?? 0);
       const totalQ = Number(modeConfig.totalQuestions ?? 1);
       const bossEveryN = Number(modeConfig.bossEveryN ?? 0);
-      const isBoss = qIndex === totalQ - 1 || (bossEveryN > 0 && (qIndex + 1) % bossEveryN === 0);
+      const isBoss = questionIndex === totalQ - 1 || (bossEveryN > 0 && (questionIndex + 1) % bossEveryN === 0);
       const bossMult = isBoss ? Math.max(1, Number(modeConfig.bossMultiplier ?? 2)) : 1;
       pointsDelta = evalResult.isCorrect ? Math.round(basePoints * (0.5 + 0.5 * speedFactor) * bossMult) : 0;
       break;
@@ -200,15 +273,25 @@ export function computeScoreUpdate({
         pointsDelta = Math.round(basePoints * (0.7 + 0.3 * speedFactor));
       } else {
         nextLives = 0;
-        nextEliminated = true;
+        nextEliminated = eliminateOnZeroLives;
+        if (nextEliminated && scorePenalty !== 0) {
+          pointsDelta = -Math.min(prevScore, Math.abs(scorePenalty));
+        }
       }
       break;
+    case "survival":
     case "three_lives":
       if (evalResult.isCorrect) {
         pointsDelta = Math.round(basePoints * (0.7 + 0.3 * speedFactor));
+        if (Number(modeConfig.lifeRegenOnCorrect) > 0) {
+          nextLives = prevLives + Number(modeConfig.lifeRegenOnCorrect);
+        }
       } else {
         nextLives = Math.max(0, prevLives - 1);
-        if (nextLives === 0) nextEliminated = true;
+        nextEliminated = prevEliminated || (eliminateOnZeroLives && nextLives === 0);
+        if (nextEliminated && scorePenalty !== 0) {
+          pointsDelta = -Math.min(prevScore, Math.abs(scorePenalty));
+        }
       }
       break;
     case "comeback": {
@@ -227,29 +310,112 @@ export function computeScoreUpdate({
   }
 
   const nextScore = Math.max(0, prevScore + pointsDelta);
+  const actualDelta = nextScore - prevScore;
+  const newlyEliminated = !prevEliminated && nextEliminated;
 
   return {
-    pointsDelta,
+    uid: player?.uid ?? "",
+    pointsDelta: actualDelta,
+    pointsEarned: actualDelta,
     isCorrect: evalResult.isCorrect,
     accuracy: evalResult.accuracy,
     score: nextScore,
     lives: nextLives,
     streak: nextStreak,
     eliminated: nextEliminated,
+    newlyEliminated,
+    eliminatedAtIndex: newlyEliminated ? questionIndex : (player?.eliminatedAtIndex ?? null),
+    lastAnsweredIndex: questionIndex,
+    lastAnswerCorrect: evalResult.isCorrect,
+    hasAnswered,
+    clientElapsedMs: elapsedMs,
+    totalElapsedMs: nextTotalElapsedMs,
     answersCount: nextAnswersCount,
     avgResponseMs: nextAvgResponseMs
   };
+}
+
+/**
+ * Traite les ex-æquo de façon déterministe sur clientElapsedMs pour les bonnes réponses.
+ * Les joueurs ayant le même clientElapsedMs forment un même groupe et reçoivent le même bonus.
+ */
+export function applyTieBreak(evaluations, options = {}) {
+  const tieBonus = Math.max(0, Number(options.tieBonus ?? options.bonusPoints ?? 0));
+  const correctList = evaluations
+    .filter((ev) => ev && ev.isCorrect && ev.hasAnswered !== false && !ev.newlyEliminated)
+    .sort((a, b) => Number(a.clientElapsedMs ?? 0) - Number(b.clientElapsedMs ?? 0));
+
+  const groups = new Map();
+  for (const ev of correctList) {
+    const ms = Number(ev.clientElapsedMs ?? 0);
+    if (!groups.has(ms)) groups.set(ms, []);
+    groups.get(ms).push(ev);
+  }
+
+  let currentRank = 1;
+  const metaByUid = new Map();
+  for (const [, group] of groups.entries()) {
+    const bonus = currentRank === 1 && tieBonus > 0 ? tieBonus : 0;
+    for (const ev of group) {
+      metaByUid.set(ev.uid, {
+        tieRank: currentRank,
+        tieGroupSize: group.length,
+        tieBonus: bonus
+      });
+    }
+    currentRank += group.length;
+  }
+
+  return evaluations.map((ev) => {
+    const meta = metaByUid.get(ev.uid);
+    if (!meta) return { ...ev, tieRank: null, tieGroupSize: 0, tieBonus: 0 };
+    const extra = meta.tieBonus;
+    return {
+      ...ev,
+      tieRank: meta.tieRank,
+      tieGroupSize: meta.tieGroupSize,
+      tieBonus: extra,
+      pointsDelta: Number(ev.pointsDelta ?? 0) + extra,
+      pointsEarned: Number(ev.pointsEarned ?? ev.pointsDelta ?? 0) + extra,
+      score: Number(ev.score ?? 0) + extra
+    };
+  });
 }
 
 export function comparePlayersForRanking(a, b) {
   const elimA = a.eliminated ? 1 : 0;
   const elimB = b.eliminated ? 1 : 0;
   if (elimA !== elimB) return elimA - elimB;
-  const scoreDiff = (b.score ?? 0) - (a.score ?? 0);
+  const scoreDiff = Number(b.score ?? 0) - Number(a.score ?? 0);
   if (scoreDiff !== 0) return scoreDiff;
-  const avgA = a.answersCount > 0 ? (a.avgResponseMs ?? Number.MAX_SAFE_INTEGER) : Number.MAX_SAFE_INTEGER;
-  const avgB = b.answersCount > 0 ? (b.avgResponseMs ?? Number.MAX_SAFE_INTEGER) : Number.MAX_SAFE_INTEGER;
-  return avgA - avgB;
+  const totalA = a.totalElapsedMs !== undefined ? Number(a.totalElapsedMs) : (a.answersCount > 0 ? Number(a.avgResponseMs ?? Number.MAX_SAFE_INTEGER) : Number.MAX_SAFE_INTEGER);
+  const totalB = b.totalElapsedMs !== undefined ? Number(b.totalElapsedMs) : (b.answersCount > 0 ? Number(b.avgResponseMs ?? Number.MAX_SAFE_INTEGER) : Number.MAX_SAFE_INTEGER);
+  if (totalA !== totalB) return totalA - totalB;
+  const streakDiff = Number(b.streak ?? 0) - Number(a.streak ?? 0);
+  if (streakDiff !== 0) return streakDiff;
+  return String(a.pseudo ?? "").localeCompare(String(b.pseudo ?? ""), "fr");
+}
+
+/**
+ * Calcule le classement avec rangs gérant les égalités (ex. 1, 1, 3).
+ */
+export function computeLeaderboard(players) {
+  const sorted = [...players].sort(comparePlayersForRanking);
+  const result = [];
+  for (let i = 0; i < sorted.length; i++) {
+    const p = sorted[i];
+    let rank = i + 1;
+    if (i > 0) {
+      const prev = result[i - 1];
+      const sameElim = Boolean(prev.eliminated) === Boolean(p.eliminated);
+      const sameScore = Number(prev.score ?? 0) === Number(p.score ?? 0);
+      if (sameElim && sameScore) {
+        rank = prev.rank;
+      }
+    }
+    result.push({ ...p, rank });
+  }
+  return result;
 }
 
 export function computeTeamStandings(players) {

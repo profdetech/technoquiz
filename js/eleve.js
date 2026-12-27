@@ -89,8 +89,8 @@ function renderHud() {
   el.hudPseudo.textContent = state.player.pseudo;
   el.hudScore.textContent = `${state.player.score ?? 0} pts`;
   [el.hudPseudo, el.hudScore].forEach((n) => n.classList.remove("hidden"));
-  if (state.session?.gameMode === "three_lives" || state.session?.gameMode === "sudden_death") {
-    el.hudLives.textContent = `♥ ${Number(state.player.lives ?? 0)}`;
+  if (state.session?.gameMode === "three_lives" || state.session?.gameMode === "sudden_death" || state.session?.gameMode === "survival") {
+    el.hudLives.textContent = state.player.eliminated ? "Éliminé" : `♥ ${Number(state.player.lives ?? 0)}`;
     el.hudLives.classList.remove("hidden");
   } else {
     el.hudLives.classList.add("hidden");
