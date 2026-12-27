@@ -1,0 +1,531 @@
+{
+  "bankId": "fichiers-v1",
+  "title": "Les fichiers : taille, extensions, logiciels et chemins",
+  "defaultTimerSec": 25,
+  "defaultPoints": 1000,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "qcm_single",
+      "prompt": "Quelle est l'unité de base utilisée en informatique pour mesurer la taille d'un fichier ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["taille"],
+      "options": ["L'octet", "Le hertz", "Le pixel", "Le volt"],
+      "answer": 0,
+      "explanation": "L'octet (o) est l'unité de base de stockage. Un octet est composé de 8 bits."
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "prompt": "Combien de bits composent un seul octet ?",
+      "timerSec": 15,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["taille"],
+      "answer": 8,
+      "tolerance": 0,
+      "unit": "bits",
+      "explanation": "Par définition, 1 octet = 8 bits."
+    },
+    {
+      "id": "q3",
+      "type": "ordering",
+      "prompt": "Classe ces unités de stockage de la plus petite à la plus grande.",
+      "timerSec": 30,
+      "points": 1200,
+      "difficulty": "facile",
+      "tags": ["taille"],
+      "items": ["Mégaoctet (Mo)", "Kilooctet (Ko)", "Téraoctet (To)", "Gigaoctet (Go)"],
+      "answer": [1, 0, 3, 2],
+      "explanation": "L'ordre croissant est : Ko → Mo → Go → To."
+    },
+    {
+      "id": "q4",
+      "type": "numeric",
+      "prompt": "Dans le système décimal (norme SI), combien de kilooctets (Ko) y a-t-il dans 1 mégaoctet (Mo) ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["taille"],
+      "answer": 1000,
+      "tolerance": 24,
+      "unit": "Ko",
+      "explanation": "1 Mo = 1 000 Ko (ou 1 024 Kio en binaire, d'où la tolérance)."
+    },
+    {
+      "id": "q5",
+      "type": "true_false",
+      "prompt": "Un fichier vidéo haute définition (HD) pèse généralement moins lourd qu'un fichier texte simple (.txt).",
+      "timerSec": 15,
+      "points": 800,
+      "difficulty": "facile",
+      "tags": ["taille"],
+      "answer": false,
+      "explanation": "Faux : un fichier texte pèse quelques Ko, tandis qu'une vidéo HD pèse plusieurs centaines de Mo voire plusieurs Go."
+    },
+    {
+      "id": "q6",
+      "type": "qcm_single",
+      "prompt": "Quelle est la taille la plus probable d'une photo prise avec un smartphone moderne ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["taille"],
+      "options": ["3 Mo", "3 octets", "300 Go", "3 To"],
+      "answer": 0,
+      "explanation": "Une photo JPG de smartphone pèse généralement entre 2 Mo et 5 Mo."
+    },
+    {
+      "id": "q7",
+      "type": "numeric",
+      "prompt": "Tu as une clé USB de 4 Go (soit 4 000 Mo). Combien de fichiers audio de 5 Mo peux-tu y stocker au maximum ?",
+      "timerSec": 30,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["taille"],
+      "answer": 800,
+      "tolerance": 0,
+      "unit": "fichiers",
+      "explanation": "4 000 Mo ÷ 5 Mo = 800 fichiers."
+    },
+    {
+      "id": "q8",
+      "type": "matching",
+      "prompt": "Associe chaque fichier à sa taille habituelle.",
+      "timerSec": 35,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["taille"],
+      "left": ["Document texte simple", "Chanson MP3 (3 min)", "Film HD (2 heures)"],
+      "right": ["4 Go", "15 Ko", "4 Mo"],
+      "pairs": [
+        { "leftIndex": 0, "rightIndex": 1 },
+        { "leftIndex": 1, "rightIndex": 2 },
+        { "leftIndex": 2, "rightIndex": 0 }
+      ],
+      "explanation": "Texte simple ≈ quelques Ko, MP3 ≈ quelques Mo, film HD ≈ plusieurs Go."
+    },
+    {
+      "id": "q9",
+      "type": "qcm_multi",
+      "prompt": "Quelles affirmations sur la compression de fichiers (.zip) sont vraies ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["taille"],
+      "options": [
+        "Elle réduit la taille globale des fichiers",
+        "Elle permet de regrouper plusieurs fichiers en un seul",
+        "Elle supprime définitivement le contenu du fichier",
+        "Elle facilite l'envoi par e-mail"
+      ],
+      "answer": [0, 1, 3],
+      "explanation": "Une archive ZIP regroupe et compresse les fichiers sans perte de données, ce qui facilite leur partage."
+    },
+    {
+      "id": "q10",
+      "type": "fill_blank",
+      "prompt": "Complète : En anglais, le mot « octet » se traduit par ___.",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["taille"],
+      "acceptedAnswers": ["byte", "bytes"],
+      "explanation": "Un octet s'appelle un « byte » en anglais (d'où les unités KB, MB, GB, TB)."
+    },
+    {
+      "id": "q11",
+      "type": "qcm_single",
+      "prompt": "Dans le nom de fichier « rapport_stage.pdf », quelle est l'extension ?",
+      "timerSec": 15,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["extension"],
+      "options": ["rapport", "stage", ".pdf", "rapport_stage"],
+      "answer": 2,
+      "explanation": "L'extension est la suite de caractères située après le dernier point du nom de fichier."
+    },
+    {
+      "id": "q12",
+      "type": "true_false",
+      "prompt": "L'extension d'un fichier sert à indiquer au système d'exploitation le format du fichier.",
+      "timerSec": 15,
+      "points": 800,
+      "difficulty": "facile",
+      "tags": ["extension"],
+      "answer": true,
+      "explanation": "Vrai : l'extension permet au système de savoir de quel type de données il s'agit et quel logiciel utiliser."
+    },
+    {
+      "id": "q13",
+      "type": "qcm_multi",
+      "prompt": "Quelles extensions correspondent à des fichiers image ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "facile",
+      "tags": ["extension"],
+      "options": [".jpg", ".png", ".mp3", ".svg", ".docx"],
+      "answer": [0, 1, 3],
+      "explanation": ".jpg, .png et .svg sont des formats d'image. .mp3 est un fichier audio et .docx un document texte."
+    },
+    {
+      "id": "q14",
+      "type": "matching",
+      "prompt": "Associe chaque extension à sa catégorie de fichier.",
+      "timerSec": 35,
+      "points": 1200,
+      "difficulty": "facile",
+      "tags": ["extension"],
+      "left": [".mp4", ".wav", ".xlsx", ".zip"],
+      "right": ["Archive compressée", "Tableur", "Vidéo", "Audio"],
+      "pairs": [
+        { "leftIndex": 0, "rightIndex": 2 },
+        { "leftIndex": 1, "rightIndex": 3 },
+        { "leftIndex": 2, "rightIndex": 1 },
+        { "leftIndex": 3, "rightIndex": 0 }
+      ],
+      "explanation": ".mp4 = vidéo, .wav = audio, .xlsx = tableur Excel, .zip = archive compressée."
+    },
+    {
+      "id": "q15",
+      "type": "short_text",
+      "prompt": "Quelle extension (sans le point) est généralement utilisée pour une page web ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["extension"],
+      "acceptedAnswers": ["html", "htm"],
+      "explanation": "Les pages web utilisent l'extension .html (ou .htm)."
+    },
+    {
+      "id": "q16",
+      "type": "qcm_single",
+      "prompt": "Quelle extension désigne un fichier exécutable (programme) sous Windows ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["extension"],
+      "options": [".txt", ".exe", ".pdf", ".png"],
+      "answer": 1,
+      "explanation": "Les fichiers .exe contiennent des programmes exécutables sous Windows (à ouvrir avec prudence)."
+    },
+    {
+      "id": "q17",
+      "type": "true_false",
+      "prompt": "Renommer « photo.jpg » en « photo.mp3 » suffit à transformer l'image en musique.",
+      "timerSec": 15,
+      "points": 800,
+      "difficulty": "facile",
+      "tags": ["extension"],
+      "answer": false,
+      "explanation": "Faux : changer l'extension ne modifie pas le contenu du fichier. Le lecteur audio ne pourra pas le lire."
+    },
+    {
+      "id": "q18",
+      "type": "qcm_multi",
+      "prompt": "Quelles extensions correspondent à des fichiers créés avec la suite bureautique LibreOffice ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["extension"],
+      "options": [".odt", ".ods", ".odp", ".pptx"],
+      "answer": [0, 1, 2],
+      "explanation": ".odt (Writer), .ods (Calc) et .odp (Impress) sont des formats OpenDocument utilisés par LibreOffice. .pptx appartient à PowerPoint."
+    },
+    {
+      "id": "q19",
+      "type": "fill_blank",
+      "prompt": "Complète : Le format d'image ___ gère la transparence, contrairement au format JPG.",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["extension"],
+      "acceptedAnswers": ["png", ".png", "gif", ".gif", "svg", ".svg", "webp", ".webp"],
+      "explanation": "Le format PNG (comme SVG, GIF ou WebP) prend en charge la transparence."
+    },
+    {
+      "id": "q20",
+      "type": "qcm_single",
+      "prompt": "Quel format de document est conçu pour conserver la même mise en page sur tous les ordinateurs, sans être facilement modifiable ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["extension"],
+      "options": [".txt", ".pdf", ".csv", ".rtf"],
+      "answer": 1,
+      "explanation": "Le format PDF (Portable Document Format) fige la mise en page quel que soit l'appareil."
+    },
+    {
+      "id": "q21",
+      "type": "qcm_single",
+      "prompt": "Que se passe-t-il quand on double-clique sur un fichier ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["logiciel"],
+      "options": [
+        "Il s'ouvre avec le logiciel par défaut associé à son extension",
+        "Il est automatiquement supprimé",
+        "Il est envoyé sur Internet",
+        "Son extension est effacée"
+      ],
+      "answer": 0,
+      "explanation": "Le système d'exploitation lance automatiquement l'application par défaut liée à l'extension du fichier."
+    },
+    {
+      "id": "q22",
+      "type": "matching",
+      "prompt": "Associe chaque fichier au logiciel le plus adapté pour l'ouvrir.",
+      "timerSec": 35,
+      "points": 1200,
+      "difficulty": "facile",
+      "tags": ["logiciel"],
+      "left": ["cours.odt", "film.mp4", "budget.ods", "page.html"],
+      "right": ["Navigateur web (Firefox/Chrome)", "Lecteur multimédia (VLC)", "Tableur (Calc)", "Traitement de texte (Writer)"],
+      "pairs": [
+        { "leftIndex": 0, "rightIndex": 3 },
+        { "leftIndex": 1, "rightIndex": 1 },
+        { "leftIndex": 2, "rightIndex": 2 },
+        { "leftIndex": 3, "rightIndex": 0 }
+      ],
+      "explanation": "Chaque type de fichier correspond à une famille de logiciels spécialisés."
+    },
+    {
+      "id": "q23",
+      "type": "short_text",
+      "prompt": "Quelle option du menu clic droit permet d'ouvrir un fichier avec une autre application que celle par défaut ?",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["logiciel"],
+      "acceptedAnswers": ["ouvrir avec", "ouvrir avec..."],
+      "explanation": "Un clic droit suivi de « Ouvrir avec » permet de choisir un autre logiciel."
+    },
+    {
+      "id": "q24",
+      "type": "true_false",
+      "prompt": "Un même fichier (par exemple une image .png) peut être ouvert par plusieurs logiciels différents installés sur l'ordinateur.",
+      "timerSec": 15,
+      "points": 800,
+      "difficulty": "facile",
+      "tags": ["logiciel"],
+      "answer": true,
+      "explanation": "Vrai : une image .png peut être ouverte par la visionneuse Photos, GIMP, Paint ou même un navigateur web."
+    },
+    {
+      "id": "q25",
+      "type": "qcm_single",
+      "prompt": "Quel logiciel libre est très utilisé pour lire presque tous les formats audio et vidéo ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["logiciel"],
+      "options": ["VLC", "LibreOffice Calc", "Bloc-notes", "7-Zip"],
+      "answer": 0,
+      "explanation": "VLC media player est un lecteur multimédia libre capable de lire la grande majorité des formats audio et vidéo."
+    },
+    {
+      "id": "q26",
+      "type": "ordering",
+      "prompt": "Remets dans l'ordre les étapes pour changer le logiciel par défaut d'un fichier sous Windows.",
+      "timerSec": 35,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["logiciel"],
+      "items": [
+        "Choisir le logiciel souhaité et cocher « Toujours utiliser cette application »",
+        "Faire un clic droit sur le fichier",
+        "Cliquer sur « Ouvrir avec » puis « Choisir une autre application »",
+        "Valider avec OK"
+      ],
+      "answer": [1, 2, 0, 3],
+      "explanation": "Clic droit → Ouvrir avec / Choisir une autre application → Sélectionner et cocher « Toujours utiliser » → Valider."
+    },
+    {
+      "id": "q27",
+      "type": "qcm_multi",
+      "prompt": "Quels logiciels permettent d'ouvrir et de modifier un fichier texte brut (.txt) ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["logiciel"],
+      "options": ["Bloc-notes (Notepad)", "Notepad++", "VS Code", "Lecteur Windows Media"],
+      "answer": [0, 1, 2],
+      "explanation": "Le Bloc-notes, Notepad++ et VS Code sont des éditeurs de texte capables d'ouvrir les fichiers .txt."
+    },
+    {
+      "id": "q28",
+      "type": "fill_blank",
+      "prompt": "Complète : Un fichier .csv (données séparées par des virgules) s'ouvre généralement par défaut dans un ___.",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["logiciel"],
+      "acceptedAnswers": ["tableur", "excel", "calc", "libreoffice calc"],
+      "explanation": "Les fichiers .csv contiennent des données tabulaires et s'ouvrent habituellement dans un tableur (Excel, Calc)."
+    },
+    {
+      "id": "q29",
+      "type": "true_false",
+      "prompt": "Si aucun logiciel n'est associé à une extension, l'ordinateur supprime automatiquement le fichier.",
+      "timerSec": 15,
+      "points": 800,
+      "difficulty": "facile",
+      "tags": ["logiciel"],
+      "answer": false,
+      "explanation": "Faux : le système demande simplement à l'utilisateur de choisir une application pour ouvrir le fichier."
+    },
+    {
+      "id": "q30",
+      "type": "qcm_single",
+      "prompt": "Quel type de logiciel est nécessaire pour extraire le contenu d'une archive .7z ou .rar ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["logiciel"],
+      "options": [
+        "Un logiciel de compression/décompression (ex. 7-Zip)",
+        "Un tableur",
+        "Un logiciel de retouche photo",
+        "Un lecteur PDF"
+      ],
+      "answer": 0,
+      "explanation": "Un archiveur comme 7-Zip ou WinRAR permet de compresser et décompresser ces formats."
+    },
+    {
+      "id": "q31",
+      "type": "qcm_single",
+      "prompt": "Dans le chemin « C:\\Utilisateurs\\Lina\\Documents\\exposé.odt », quel est le nom du fichier ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["chemin"],
+      "options": ["C:", "Utilisateurs", "Documents", "exposé.odt"],
+      "answer": 3,
+      "explanation": "Le nom du fichier se trouve toujours tout à la fin du chemin d'accès."
+    },
+    {
+      "id": "q32",
+      "type": "short_text",
+      "prompt": "Comment appelle-t-on l'organisation hiérarchique des dossiers et sous-dossiers sur un disque ?",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["chemin"],
+      "acceptedAnswers": ["arborescence", "une arborescence", "l'arborescence"],
+      "explanation": "On parle d'arborescence, car les dossiers se ramifient comme les branches d'un arbre."
+    },
+    {
+      "id": "q33",
+      "type": "qcm_single",
+      "prompt": "Dans « C:\\College\\4e\\Techno\\cours.pdf », quel est le dossier parent direct du fichier « cours.pdf » ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["chemin"],
+      "options": ["C:", "College", "4e", "Techno"],
+      "answer": 3,
+      "explanation": "Le dossier parent direct est celui qui précède immédiatement le fichier : « Techno »."
+    },
+    {
+      "id": "q34",
+      "type": "fill_blank",
+      "prompt": "Complète : Sous Windows, le caractère utilisé pour séparer les dossiers dans un chemin est l'antislash ( ___ ).",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["chemin"],
+      "acceptedAnswers": ["\\", "barre oblique inverse"],
+      "explanation": "Windows utilise l'antislash (\\), tandis que Linux, macOS et les adresses web utilisent le slash (/)."
+    },
+    {
+      "id": "q35",
+      "type": "true_false",
+      "prompt": "Un chemin absolu indique l'emplacement complet d'un fichier depuis la racine du disque.",
+      "timerSec": 15,
+      "points": 800,
+      "difficulty": "moyen",
+      "tags": ["chemin"],
+      "answer": true,
+      "explanation": "Vrai : un chemin absolu part toujours de la racine (ex. C:\\... sous Windows ou /... sous Linux)."
+    },
+    {
+      "id": "q36",
+      "type": "qcm_single",
+      "prompt": "Parmi ces chemins, lequel est un chemin relatif ?",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["chemin"],
+      "options": [
+        "C:\\Users\\Eleve\\Images\\logo.png",
+        "/home/eleve/images/logo.png",
+        "images/logo.png",
+        "D:\\Sauvegarde\\logo.png"
+      ],
+      "answer": 2,
+      "explanation": "« images/logo.png » ne commence pas par la racine : il dépend du dossier dans lequel on se trouve."
+    },
+    {
+      "id": "q37",
+      "type": "qcm_single",
+      "prompt": "Dans un chemin relatif, que signifie le symbole « .. » (deux points) ?",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "difficile",
+      "tags": ["chemin"],
+      "options": [
+        "Remonter au dossier parent",
+        "Supprimer le dossier actuel",
+        "Créer un nouveau dossier",
+        "Aller à la fin du fichier"
+      ],
+      "answer": 0,
+      "explanation": "« .. » permet de remonter d'un niveau dans l'arborescence (vers le dossier parent)."
+    },
+    {
+      "id": "q38",
+      "type": "ordering",
+      "prompt": "Remets ces éléments dans l'ordre pour former un chemin absolu valide sous Windows.",
+      "timerSec": 30,
+      "points": 1200,
+      "difficulty": "facile",
+      "tags": ["chemin"],
+      "items": ["devoir.docx", "Documents", "C:", "Maths"],
+      "answer": [2, 1, 3, 0],
+      "explanation": "Le chemin complet est : C:\\Documents\\Maths\\devoir.docx."
+    },
+    {
+      "id": "q39",
+      "type": "qcm_multi",
+      "prompt": "Quels caractères sont interdits dans un nom de fichier sous Windows ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "difficile",
+      "tags": ["chemin"],
+      "options": ["/", "?", "*", "_", "-"],
+      "answer": [0, 1, 2],
+      "explanation": "Les caractères / \\ : * ? \" < > | sont interdits sous Windows. Le tiret (-) et le tiret bas (_) sont autorisés."
+    },
+    {
+      "id": "q40",
+      "type": "matching",
+      "prompt": "Associe chaque élément du chemin « /home/alex/projets/site/index.html » à son rôle.",
+      "timerSec": 35,
+      "points": 1200,
+      "difficulty": "difficile",
+      "tags": ["chemin"],
+      "left": ["/", "index.html", ".html", "site"],
+      "right": ["Extension", "Racine du système", "Nom du fichier", "Dossier parent direct"],
+      "pairs": [
+        { "leftIndex": 0, "rightIndex": 1 },
+        { "leftIndex": 1, "rightIndex": 2 },
+        { "leftIndex": 2, "rightIndex": 0 },
+        { "leftIndex": 3, "rightIndex": 3 }
+      ],
+      "explanation": "/ est la racine sous Linux/macOS, « site » est le dossier parent, « index.html » est le fichier et « .html » son extension."
+    }
+  ]
+}
