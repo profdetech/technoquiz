@@ -10,7 +10,7 @@ const db = getFirestore(app);
 
 const state = {
   user: null, banks: [], loadedBanks: [], pin: null, session: null, players: [],
-  currentAnswers: new Map(), unsubSession: null, unsubPlayers: null, unsubAnswers: null,
+  currentAnswers: new Map(), answersQuestionIndex: -1, unsubSession: null, unsubPlayers: null, unsubAnswers: null,
   timerInterval: null, autoNextInterval: null, autoNextRemainingSec: 0, autoNextPaused: false, batchAppliedForIndex: -1
 };
 
@@ -77,6 +77,7 @@ const el = {
   btnFinishQuiz: document.getElementById("btn-finish-quiz"),
   liveLeaderboard: document.getElementById("live-leaderboard"),
   questionLeaderboard: document.getElementById("question-leaderboard"),
+  liveTeamsPodium: document.getElementById("live-teams-podium"),
   teamsPodium: document.getElementById("teams-podium"),
   finalPodium: document.getElementById("final-podium"),
   finalRestTitle: document.getElementById("final-rest-title"),
@@ -100,6 +101,7 @@ function generatePin() { return String(Math.floor(100000 + Math.random() * 90000
 function cleanupListeners() {
   state.unsubSession?.(); state.unsubPlayers?.(); state.unsubAnswers?.();
   state.unsubSession = state.unsubPlayers = state.unsubAnswers = null;
+  state.answersQuestionIndex = -1;
   clearInterval(state.timerInterval); state.timerInterval = null;
   stopAutoNextTimer();
 }
@@ -297,7 +299,9 @@ function attachSessionListeners(pin) {
 }
 
 function attachAnswersListenerForQuestion(pin, questionIndex) {
+  if (state.answersQuestionIndex === questionIndex && state.unsubAnswers) return;
   state.unsubAnswers?.();
+  state.answersQuestionIndex = questionIndex;
   state.currentAnswers = new Map();
   el.qAnswersCount.textContent = "0 réponse";
   const q = query(collection(db, "sessions", pin, "answers"), where("questionIndex", "==", questionIndex));
@@ -305,6 +309,7 @@ function attachAnswersListenerForQuestion(pin, questionIndex) {
     state.currentAnswers.clear();
     snap.forEach((d) => { const data = d.data(); state.currentAnswers.set(data.uid, data); });
     el.qAnswersCount.textContent = `${state.currentAnswers.size} réponse(s)`;
+    renderLeaderboards();
   });
 }
 
@@ -575,11 +580,17 @@ function renderLeaderboards() {
     .join("");
   if (state.session?.gameMode === "team") {
     const teams = computeTeamStandings(state.players);
-    el.teamsPodium.classList.remove("hidden");
-    el.teamsPodium.innerHTML = "<h2>Classement équipes (moyenne)</h2><ol class='leaderboard'>" +
+    const teamsHtml = "<h3>Classement équipes (moyenne)</h3><ol class='leaderboard'>" +
       teams.map((t, i) => `<li><span>#${i + 1} ${escapeHtml(t.team)} (${t.members})</span><strong>${t.averageScore} pts moy.</strong></li>`).join("") + "</ol>";
+    el.teamsPodium.classList.remove("hidden");
+    el.teamsPodium.innerHTML = teamsHtml;
+    if (el.liveTeamsPodium) {
+      el.liveTeamsPodium.classList.remove("hidden");
+      el.liveTeamsPodium.innerHTML = teamsHtml;
+    }
   } else {
     el.teamsPodium.classList.add("hidden");
+    el.liveTeamsPodium?.classList.add("hidden");
   }
 }
 
