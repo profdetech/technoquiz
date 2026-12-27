@@ -64,6 +64,8 @@ const el = {
   finalRestTitle: document.getElementById("final-rest-title"),
   finalLeaderboard: document.getElementById("final-leaderboard"),
   btnNewSession: document.getElementById("btn-new-session"),
+  btnEndPodium: document.getElementById("btn-end-podium"),
+  btnStopQuiz: document.getElementById("btn-stop-quiz"),
   btnFullscreen: document.getElementById("btn-fullscreen"),
   btnLogout: document.getElementById("btn-logout")
 };
@@ -295,12 +297,16 @@ function renderSessionState(pin, session) {
   [el.setupPanel, el.lobbyPanel, el.livePanel, el.finishPanel].forEach((p) => p.classList.add("hidden"));
 
   if (session.status === "lobby") {
+    el.btnStopQuiz?.classList.remove("hidden");
+    el.btnEndPodium?.classList.add("hidden");
     el.lobbyPanel.classList.remove("hidden");
     el.lobbyPin.textContent = pin;
     el.lobbyMeta.textContent = `Mode : ${session.gameMode} • ${session.selectedQuestions.length} questions`;
     return;
   }
   if (session.status === "question" || session.status === "reveal") {
+    el.btnStopQuiz?.classList.remove("hidden");
+    el.btnEndPodium?.classList.remove("hidden");
     el.livePanel.classList.remove("hidden");
     const idx = session.currentIndex;
     const question = session.selectedQuestions[idx];
@@ -340,6 +346,9 @@ function renderSessionState(pin, session) {
   }
   if (session.status === "finished") {
     clearInterval(state.timerInterval);
+    stopAutoNextTimer();
+    el.btnEndPodium?.classList.add("hidden");
+    el.btnStopQuiz?.classList.remove("hidden");
     el.finishPanel.classList.remove("hidden");
     renderLeaderboards();
   }
@@ -562,10 +571,24 @@ el.btnStart.addEventListener("click", () => startQuestion(0));
 el.btnForceReveal.addEventListener("click", triggerReveal);
 el.btnNextQuestion.addEventListener("click", () => startQuestion((state.session?.currentIndex ?? 0) + 1));
 el.btnFinishQuiz.addEventListener("click", finishQuiz);
-el.btnNewSession.addEventListener("click", () => {
-  cleanupListeners(); state.pin = null; state.session = null;
-  el.pinBadge.classList.add("hidden"); el.finishPanel.classList.add("hidden"); el.setupPanel.classList.remove("hidden");
-});
+function resetToSetup() {
+  cleanupListeners();
+  state.pin = null;
+  state.session = null;
+  state.players = [];
+  state.batchAppliedForIndex = -1;
+  el.pinBadge.classList.add("hidden");
+  el.statusBadge.textContent = "Préparation";
+  el.btnEndPodium?.classList.add("hidden");
+  el.btnStopQuiz?.classList.add("hidden");
+  [el.lobbyPanel, el.livePanel, el.finishPanel].forEach((p) => p.classList.add("hidden"));
+  el.setupPanel.classList.remove("hidden");
+  showWarning("");
+}
+
+el.btnNewSession.addEventListener("click", resetToSetup);
+el.btnStopQuiz?.addEventListener("click", resetToSetup);
+el.btnEndPodium?.addEventListener("click", finishQuiz);
 el.btnFullscreen.addEventListener("click", toggleFullscreen);
 el.btnLogout.addEventListener("click", () => logout());
 
