@@ -143,17 +143,60 @@ async function createSession() {
       graceMs: 250
     };
 
-    await setDoc(doc(db, "sessions", pin), {
-      ownerUid: state.user.uid,
-      status: "lobby",
-      gameMode,
-      modeConfig,
-      currentIndex: 0,
-      timerSec: questions[0].timerSec || 20,
-      questionStartedAt: null,
-      selectedQuestions: questions,
-      createdAt: serverTimestamp()
+    function sanitizeFirestoreValue(value, path = "root", issues = []) {
+  if (value === undefined) {
+    issues.push(`${path} (undefined)`);
+    return null;
+  }
+  if (value === null || typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+    return value;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item, idx) => {
+      const nextPath = `${path}[${idx}]`;
+      if (Array.isArray(item)) {
+        issues.push(`${nextPath} (nested array)`);
+        return { nestedItems: item.map((sub, subIdx) => sanitizeFirestoreValue(sub, `${nextPath}[${subIdx}]`, issues)) };
+      }
+      return sanitizeFirestoreValue(item, nextPath, issues);
     });
+  }
+  if (typeof value === "object") {
+    // Préserve les sentinelles Firestore (ex. serverTimestamp()) et les objets natifs
+    if (value._methodName || value.constructor?.name !== "Object") {
+      return value;
+    }
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (v === undefined) {
+        issues.push(`${path}.${k} (undefined)`);
+        continue;
+      }
+      out[k] = sanitizeFirestoreValue(v, `${path}.${k}`, issues);
+    }
+    return out;
+  }
+  return String(value);
+}
+
+const issues = [];
+const payload = sanitizeFirestoreValue({
+  ownerUid: state.user.uid,
+  status: "lobby",
+  gameMode,
+  modeConfig,
+  currentIndex: 0,
+  timerSec: questions[0]?.timerSec || 20,
+  questionStartedAt: null,
+  selectedQuestions: questions,
+  createdAt: serverTimestamp()
+}, "session", issues);
+
+if (issues.length) {
+  console.warn("[Firestore sanitize]", issues);
+}
+
+await setDoc(doc(db, "sessions", pin), payload);
 
     state.pin = pin;
     state.batchAppliedForIndex = -1;

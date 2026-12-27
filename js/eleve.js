@@ -329,3 +329,28 @@ watchAuth(async (user) => {
     }
   } catch { clearSessionStorage(); }
 });
+export function unwrapNestedArray(value) {
+  if (Array.isArray(value)) return value;
+  if (value && typeof value === "object" && Array.isArray(value.nestedItems)) {
+    return value.nestedItems;
+  }
+  return [];
+}
+
+export function normalizePairList(rawPairs) {
+  return unwrapNestedArray(rawPairs).map((entry) => {
+    if (entry && typeof entry === "object" && !Array.isArray(entry)) {
+      if (Array.isArray(entry.nestedItems)) {
+        return {
+          left: entry.nestedItems[0] ?? "",
+          right: entry.nestedItems[1] ?? ""
+        };
+      }
+      return {
+        left: entry.left ?? entry.prompt ?? entry.key ?? "",
+        right: entry.right ?? entry.match ?? entry.value ?? ""
+      };
+    }
+    return { left: "", right: "" };
+  });
+}
