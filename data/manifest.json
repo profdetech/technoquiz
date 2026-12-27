@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "banks": [
+    {
+      "id": "exemple-v1",
+      "title": "Banque modèle (8 types)",
+      "level": "Collège",
+      "file": "data/exemple-quiz.json",
+      "count": 8
+    },
+    {
+      "id": "binaire-ascii-5e",
+      "title": "Binaire & codage ASCII (5e)",
+      "level": "5e",
+      "file": "data/binaire-ascii-5e.json",
+      "count": 10
+    }
+  ]
+}

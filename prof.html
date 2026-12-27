@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pilotage Professeur — Quiz Classe V1</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="prof-body">
+  <header class="topbar">
+    <div class="topbar-left">
+      <strong>Pilotage Quiz</strong>
+      <span id="pin-badge" class="badge hidden">PIN : —</span>
+      <span id="status-badge" class="badge">Préparation</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-fullscreen" type="button">Plein écran (F)</button>
+      <button id="btn-logout" type="button" class="secondary">Déconnexion</button>
+    </div>
+  </header>
+
+  <main id="prof-app" class="container">
+    <p id="prof-error" class="alert error hidden"></p>
+    <p id="prof-warning" class="alert warning hidden"></p>
+
+    <section id="setup-panel" class="card">
+      <h1>Préparer une session</h1>
+      <div class="grid-2">
+        <div>
+          <h2>1. Banques de questions</h2>
+          <div id="banks-list" class="stack">Chargement du catalogue…</div>
+        </div>
+        <div>
+          <h2>2. Tirage &amp; mode de jeu</h2>
+          <label class="field">
+            <span>Stratégie de tirage</span>
+            <select id="strategy-select">
+              <option value="pool">Pool global (mélange libre)</option>
+              <option value="quota">Par banque (quotas individuels)</option>
+            </select>
+          </label>
+          <label id="pool-count-field" class="field">
+            <span>Nombre de questions (pool global)</span>
+            <input id="pool-count-input" type="number" min="1" max="100" value="10" />
+          </label>
+          <label class="field">
+            <span>Mode de jeu (11 modes)</span>
+            <select id="mode-select">
+              <option value="normal">1. Normal (type Kahoot)</option>
+              <option value="speed">2. Bonus rapidité pur</option>
+              <option value="sudden_death">3. Mort subite</option>
+              <option value="three_lives">4. Mode 3 vies</option>
+              <option value="bet">5. Mode Pari</option>
+              <option value="combo">6. Combo / Série (Streak)</option>
+              <option value="precision">7. Défi du Précis (zéro vitesse)</option>
+              <option value="boss">8. All-in / Question Boss</option>
+              <option value="comeback">9. Élimination douce / Remontada</option>
+              <option value="team">10. Mode Équipe</option>
+              <option value="hybrid_streak_speed">11. Hybride Série + Vitesse</option>
+            </select>
+          </label>
+          <div class="checks">
+            <label><input id="opt-shuffle-order" type="checkbox" checked /> Mélanger l'ordre final</label>
+            <label><input id="opt-shuffle-options" type="checkbox" checked /> Mélanger les propositions QCM</label>
+            <label><input id="opt-late-join" type="checkbox" checked /> Autoriser les retardataires</label>
+            <label><input id="opt-practice-out" type="checkbox" /> Continuer en entraînement après élimination</label>
+            <label><input id="opt-auto-reveal" type="checkbox" /> Clôture auto à la fin du timer</label>
+          </div>
+          <label id="teams-field" class="field hidden">
+            <span>Nombre d'équipes</span>
+            <input id="teams-count-input" type="number" min="2" max="4" value="2" />
+          </label>
+          <button id="btn-create-session" type="button" class="primary">Créer la session</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="lobby-panel" class="card hidden">
+      <div class="lobby-header">
+        <div>
+          <div class="pin-giant">PIN : <span id="lobby-pin">------</span></div>
+          <p id="lobby-meta" class="muted"></p>
+        </div>
+        <button id="btn-start-quiz" type="button" class="primary large">Lancer la première question</button>
+      </div>
+      <h2>Joueurs connectés (<span id="players-count">0</span>)</h2>
+      <ul id="lobby-players" class="players-grid"></ul>
+    </section>
+
+    <section id="live-panel" class="card hidden">
+      <div class="live-bar">
+        <div>
+          <strong id="q-counter">Question 1 / 1</strong>
+          <span id="q-bank-tag" class="badge"></span>
+        </div>
+        <div id="q-timer" class="timer-giant">0s</div>
+        <div id="q-answers-count" class="badge">0 réponse</div>
+      </div>
+      <h2 id="q-prompt" class="prompt-giant"></h2>
+      <div id="q-media-wrap" class="media-wrap hidden">
+        <img id="q-media" alt="Illustration question" />
+      </div>
+      <div id="reveal-box" class="reveal-box hidden">
+        <strong>Correction :</strong> <span id="q-correction"></span>
+        <p id="q-explanation" class="muted"></p>
+      </div>
+      <div class="controls-row">
+        <button id="btn-force-reveal" type="button" class="warning">Forcer la révélation (Espace / →)</button>
+        <button id="btn-next-question" type="button" class="primary hidden">Question suivante (Espace / →)</button>
+        <button id="btn-finish-quiz" type="button" class="secondary hidden">Terminer et afficher le podium</button>
+      </div>
+      <h3>Classement en direct</h3>
+      <ol id="live-leaderboard" class="leaderboard"></ol>
+    </section>
+
+    <section id="finish-panel" class="card hidden">
+      <h1>Classement final</h1>
+      <div id="teams-podium" class="hidden"></div>
+      <ol id="final-leaderboard" class="leaderboard podium"></ol>
+      <button id="btn-new-session" type="button" class="primary">Nouvelle session</button>
+    </section>
+  </main>
+
+  <script type="module" src="js/prof.js"></script>
+</body>
+</html>

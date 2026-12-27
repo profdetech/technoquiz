@@ -1,0 +1,359 @@
+import {
+  getFirestore, doc, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, writeBatch, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { app } from "./firebase-config.js";
+import { watchAuth, logout, getAuthErrorMessage } from "./auth.js";
+import { loadManifest, loadBanks, buildSessionSnapshot } from "./bank-loader.js";
+import { computeScoreUpdate, comparePlayersForRanking, computeTeamStandings } from "./scoring.js";
+
+const db = getFirestore(app);
+
+const state = {
+  user: null, banks: [], loadedBanks: [], pin: null, session: null, players: [],
+  currentAnswers: new Map(), unsubSession: null, unsubPlayers: null, unsubAnswers: null,
+  timerInterval: null, batchAppliedForIndex: -1
+};
+
+const el = {
+  pinBadge: document.getElementById("pin-badge"),
+  statusBadge: document.getElementById("status-badge"),
+  error: document.getElementById("prof-error"),
+  warning: document.getElementById("prof-warning"),
+  setupPanel: document.getElementById("setup-panel"),
+  lobbyPanel: document.getElementById("lobby-panel"),
+  livePanel: document.getElementById("live-panel"),
+  finishPanel: document.getElementById("finish-panel"),
+  banksList: document.getElementById("banks-list"),
+  strategySelect: document.getElementById("strategy-select"),
+  poolCountField: document.getElementById("pool-count-field"),
+  poolCountInput: document.getElementById("pool-count-input"),
+  modeSelect: document.getElementById("mode-select"),
+  teamsField: document.getElementById("teams-field"),
+  teamsCountInput: document.getElementById("teams-count-input"),
+  optShuffleOrder: document.getElementById("opt-shuffle-order"),
+  optShuffleOptions: document.getElementById("opt-shuffle-options"),
+  optLateJoin: document.getElementById("opt-late-join"),
+  optPracticeOut: document.getElementById("opt-practice-out"),
+  optAutoReveal: document.getElementById("opt-auto-reveal"),
+  btnCreate: document.getElementById("btn-create-session"),
+  lobbyPin: document.getElementById("lobby-pin"),
+  lobbyMeta: document.getElementById("lobby-meta"),
+  playersCount: document.getElementById("players-count"),
+  lobbyPlayers: document.getElementById("lobby-players"),
+  btnStart: document.getElementById("btn-start-quiz"),
+  qCounter: document.getElementById("q-counter"),
+  qBankTag: document.getElementById("q-bank-tag"),
+  qTimer: document.getElementById("q-timer"),
+  qAnswersCount: document.getElementById("q-answers-count"),
+  qPrompt: document.getElementById("q-prompt"),
+  qMediaWrap: document.getElementById("q-media-wrap"),
+  qMedia: document.getElementById("q-media"),
+  revealBox: document.getElementById("reveal-box"),
+  qCorrection: document.getElementById("q-correction"),
+  qExplanation: document.getElementById("q-explanation"),
+  btnForceReveal: document.getElementById("btn-force-reveal"),
+  btnNextQuestion: document.getElementById("btn-next-question"),
+  btnFinishQuiz: document.getElementById("btn-finish-quiz"),
+  liveLeaderboard: document.getElementById("live-leaderboard"),
+  teamsPodium: document.getElementById("teams-podium"),
+  finalLeaderboard: document.getElementById("final-leaderboard"),
+  btnNewSession: document.getElementById("btn-new-session"),
+  btnFullscreen: document.getElementById("btn-fullscreen"),
+  btnLogout: document.getElementById("btn-logout")
+};
+
+function showError(msg) { el.error.textContent = msg; el.error.classList.remove("hidden"); }
+function clearError() { el.error.textContent = ""; el.error.classList.add("hidden"); }
+function showWarning(msg) {
+  if (!msg) { el.warning.classList.add("hidden"); return; }
+  el.warning.textContent = msg;
+  el.warning.classList.remove("hidden");
+}
+function generatePin() { return String(Math.floor(100000 + Math.random() * 900000)); }
+
+function cleanupListeners() {
+  state.unsubSession?.(); state.unsubPlayers?.(); state.unsubAnswers?.();
+  state.unsubSession = state.unsubPlayers = state.unsubAnswers = null;
+  clearInterval(state.timerInterval); state.timerInterval = null;
+}
+
+async function initCatalog() {
+  try {
+    state.banks = await loadManifest("data/manifest.json");
+    el.banksList.innerHTML = "";
+    for (const bank of state.banks) {
+      const row = document.createElement("div");
+      row.className = "bank-row";
+      row.innerHTML = `
+        <label><input type="checkbox" class="bank-check" data-bank-id="${bank.id}" checked /> <strong>${bank.title}</strong> <span class="muted">(${bank.level || "—"})</span></label>
+        <input type="number" class="bank-quota hidden" data-bank-id="${bank.id}" min="0" max="50" value="5" />
+      `;
+      el.banksList.appendChild(row);
+    }
+    syncStrategyUI();
+  } catch (err) { showError(`Catalogue indisponible : ${err.message}`); }
+}
+
+function syncStrategyUI() {
+  const isQuota = el.strategySelect.value === "quota";
+  el.poolCountField.classList.toggle("hidden", isQuota);
+  document.querySelectorAll(".bank-quota").forEach((inp) => inp.classList.toggle("hidden", !isQuota));
+}
+function syncModeUI() { el.teamsField.classList.toggle("hidden", el.modeSelect.value !== "team"); }
+
+async function createSession() {
+  clearError(); showWarning("");
+  const checkedIds = [...document.querySelectorAll(".bank-check:checked")].map((c) => c.dataset.bankId);
+  const selectedEntries = state.banks.filter((b) => checkedIds.includes(b.id));
+  if (selectedEntries.length === 0) { showError("Sélectionne au moins une banque de questions."); return; }
+
+  el.btnCreate.disabled = true;
+  try {
+    const { loaded, errors } = await loadBanks(selectedEntries);
+    if (errors.length > 0) showWarning("Banques en erreur : " + errors.map((e) => `${e.bankId} (${e.message})`).join(", "));
+    if (loaded.length === 0) { showError("Aucune banque valide chargée."); return; }
+
+    state.loadedBanks = loaded;
+    const quotasByBank = {};
+    document.querySelectorAll(".bank-quota").forEach((inp) => { quotasByBank[inp.dataset.bankId] = Number(inp.value) || 0; });
+
+    const { questions, warnings } = buildSessionSnapshot(loaded, {
+      strategy: el.strategySelect.value,
+      quotasByBank,
+      poolCount: Number(el.poolCountInput.value) || 10,
+      shuffleFinalOrder: el.optShuffleOrder.checked,
+      shuffleOptions: el.optShuffleOptions.checked
+    });
+    if (warnings.length > 0) showWarning(warnings.join(" | "));
+    if (questions.length === 0) { showError("Aucune question sélectionnée."); return; }
+
+    const pin = generatePin();
+    const gameMode = el.modeSelect.value;
+    const modeConfig = {
+      allowLateJoin: el.optLateJoin.checked,
+      allowPracticeAfterOut: el.optPracticeOut.checked,
+      autoReveal: el.optAutoReveal.checked,
+      shuffleAnswers: el.optShuffleOptions.checked,
+      startingLives: gameMode === "three_lives" ? 3 : gameMode === "sudden_death" ? 1 : 0,
+      teamsCount: gameMode === "team" ? Number(el.teamsCountInput.value) || 2 : 0,
+      bossMultiplier: 2,
+      graceMs: 250
+    };
+
+    await setDoc(doc(db, "sessions", pin), {
+      ownerUid: state.user.uid,
+      status: "lobby",
+      gameMode,
+      modeConfig,
+      currentIndex: 0,
+      timerSec: questions[0].timerSec || 20,
+      questionStartedAt: null,
+      selectedQuestions: questions,
+      createdAt: serverTimestamp()
+    });
+
+    state.pin = pin;
+    state.batchAppliedForIndex = -1;
+    attachSessionListeners(pin);
+  } catch (err) {
+    showError(getAuthErrorMessage(err) || err.message);
+  } finally {
+    el.btnCreate.disabled = false;
+  }
+}
+
+function attachSessionListeners(pin) {
+  cleanupListeners();
+  state.unsubSession = onSnapshot(doc(db, "sessions", pin), (snap) => {
+    if (!snap.exists()) return;
+    state.session = snap.data();
+    renderSessionState(pin, state.session);
+  });
+  state.unsubPlayers = onSnapshot(collection(db, "sessions", pin, "players"), (snap) => {
+    state.players = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+    renderLobbyPlayers();
+    renderLeaderboards();
+  });
+}
+
+function attachAnswersListenerForQuestion(pin, questionIndex) {
+  state.unsubAnswers?.();
+  state.currentAnswers = new Map();
+  el.qAnswersCount.textContent = "0 réponse";
+  const q = query(collection(db, "sessions", pin, "answers"), where("questionIndex", "==", questionIndex));
+  state.unsubAnswers = onSnapshot(q, (snap) => {
+    state.currentAnswers.clear();
+    snap.forEach((d) => { const data = d.data(); state.currentAnswers.set(data.uid, data); });
+    el.qAnswersCount.textContent = `${state.currentAnswers.size} réponse(s)`;
+  });
+}
+
+function renderSessionState(pin, session) {
+  el.pinBadge.textContent = `PIN : ${pin}`;
+  el.pinBadge.classList.remove("hidden");
+  el.statusBadge.textContent = session.status;
+  [el.setupPanel, el.lobbyPanel, el.livePanel, el.finishPanel].forEach((p) => p.classList.add("hidden"));
+
+  if (session.status === "lobby") {
+    el.lobbyPanel.classList.remove("hidden");
+    el.lobbyPin.textContent = pin;
+    el.lobbyMeta.textContent = `Mode : ${session.gameMode} • ${session.selectedQuestions.length} questions`;
+    return;
+  }
+  if (session.status === "question" || session.status === "reveal") {
+    el.livePanel.classList.remove("hidden");
+    const idx = session.currentIndex;
+    const question = session.selectedQuestions[idx];
+    const total = session.selectedQuestions.length;
+    attachAnswersListenerForQuestion(pin, idx);
+    el.qCounter.textContent = `Question ${idx + 1} / ${total}`;
+    el.qBankTag.textContent = question.sourceBankTitle || question.sourceBankId || "";
+    el.qPrompt.textContent = question.prompt;
+    if (question.media) { el.qMedia.src = question.media; el.qMediaWrap.classList.remove("hidden"); }
+    else { el.qMediaWrap.classList.add("hidden"); }
+    const isReveal = session.status === "reveal";
+    const isLast = idx >= total - 1;
+    el.revealBox.classList.toggle("hidden", !isReveal);
+    el.btnForceReveal.classList.toggle("hidden", isReveal);
+    el.btnNextQuestion.classList.toggle("hidden", !isReveal || isLast);
+    el.btnFinishQuiz.classList.toggle("hidden", !isReveal || !isLast);
+    if (isReveal) {
+      clearInterval(state.timerInterval);
+      el.qCorrection.textContent = formatCorrection(question);
+      el.qExplanation.textContent = question.explanation || "";
+      applyScoresBatchIfNeeded(pin, session, idx, question);
+    } else {
+      startLocalTimer(session.questionStartedAt, session.timerSec, session.modeConfig?.autoReveal);
+    }
+    return;
+  }
+  if (session.status === "finished") {
+    clearInterval(state.timerInterval);
+    el.finishPanel.classList.remove("hidden");
+    renderLeaderboards();
+  }
+}
+
+function formatCorrection(q) {
+  if (q.type === "qcm_single") return q.options?.[q.answer] ?? "";
+  if (q.type === "qcm_multi") return (q.answer || []).map((i) => q.options?.[i]).join(", ");
+  if (q.type === "true_false") return q.answer ? "Vrai" : "Faux";
+  if (q.type === "numeric") return `${q.answer} ${q.unit || ""} (±${q.tolerance || 0})`;
+  if (q.type === "short_text" || q.type === "fill_blank") return (q.acceptedAnswers || []).join(" / ");
+  if (q.type === "ordering") return (q.answer || []).map((i) => q.items?.[i]).join(" → ");
+  return "Voir l'explication";
+}
+
+function startLocalTimer(startedAtTs, timerSec, autoReveal) {
+  clearInterval(state.timerInterval);
+  const startMs = startedAtTs?.toMillis ? startedAtTs.toMillis() : Date.now();
+  const durationMs = (Number(timerSec) || 20) * 1000;
+  const tick = () => {
+    const remainingSec = Math.max(0, Math.ceil((durationMs - (Date.now() - startMs)) / 1000));
+    el.qTimer.textContent = `${remainingSec}s`;
+    if (remainingSec === 0) {
+      clearInterval(state.timerInterval);
+      if (autoReveal && state.pin && state.session?.status === "question") triggerReveal();
+    }
+  };
+  tick();
+  state.timerInterval = setInterval(tick, 250);
+}
+
+async function applyScoresBatchIfNeeded(pin, session, questionIndex, question) {
+  if (state.batchAppliedForIndex === questionIndex) return;
+  state.batchAppliedForIndex = questionIndex;
+  const batch = writeBatch(db);
+  const modeConfig = { ...(session.modeConfig || {}), questionIndex, totalQuestions: session.selectedQuestions.length };
+  for (const player of state.players) {
+    const answer = state.currentAnswers.get(player.uid) || null;
+    const update = computeScoreUpdate({ mode: session.gameMode, question, answer, player, modeConfig });
+    batch.update(doc(db, "sessions", pin, "players", player.uid), {
+      score: update.score, lives: update.lives, streak: update.streak,
+      eliminated: update.eliminated, answersCount: update.answersCount, avgResponseMs: update.avgResponseMs
+    });
+  }
+  await batch.commit();
+}
+
+async function startQuestion(index) {
+  if (!state.pin || !state.session) return;
+  const question = state.session.selectedQuestions[index];
+  if (!question) return;
+  await updateDoc(doc(db, "sessions", state.pin), {
+    status: "question", currentIndex: index, timerSec: question.timerSec || 20, questionStartedAt: serverTimestamp()
+  });
+}
+async function triggerReveal() { if (state.pin && state.session?.status === "question") await updateDoc(doc(db, "sessions", state.pin), { status: "reveal" }); }
+async function finishQuiz() { if (state.pin) await updateDoc(doc(db, "sessions", state.pin), { status: "finished" }); }
+
+function renderLobbyPlayers() {
+  el.playersCount.textContent = String(state.players.length);
+  el.lobbyPlayers.innerHTML = "";
+  for (const p of state.players) {
+    const li = document.createElement("li");
+    li.className = "player-chip";
+    li.title = p.email || "";
+    li.innerHTML = `<span><strong>${escapeHtml(p.pseudo)}</strong>${p.team ? ` · ${escapeHtml(p.team)}` : ""}</span><button type="button" class="kick-btn" data-uid="${p.uid}">Expulser</button>`;
+    li.querySelector(".kick-btn").addEventListener("click", () => deleteDoc(doc(db, "sessions", state.pin, "players", p.uid)));
+    el.lobbyPlayers.appendChild(li);
+  }
+}
+
+function renderLeaderboards() {
+  const sorted = [...state.players].sort(comparePlayersForRanking);
+  const html = sorted.map((p, i) => `<li><span>#${i + 1} ${escapeHtml(p.pseudo)}${p.eliminated ? " (éliminé)" : ""}</span><strong>${p.score ?? 0} pts</strong></li>`).join("");
+  el.liveLeaderboard.innerHTML = html;
+  el.finalLeaderboard.innerHTML = html;
+  if (state.session?.gameMode === "team") {
+    const teams = computeTeamStandings(state.players);
+    el.teamsPodium.classList.remove("hidden");
+    el.teamsPodium.innerHTML = "<h2>Classement équipes (moyenne)</h2><ol class='leaderboard'>" +
+      teams.map((t, i) => `<li><span>#${i + 1} ${escapeHtml(t.team)} (${t.members})</span><strong>${t.averageScore} pts moy.</strong></li>`).join("") + "</ol>";
+  } else {
+    el.teamsPodium.classList.add("hidden");
+  }
+}
+
+function escapeHtml(str) {
+  return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  else document.exitFullscreen?.().catch(() => {});
+}
+
+document.addEventListener("keydown", (e) => {
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+  if (e.key === "f" || e.key === "F") toggleFullscreen();
+  if ((e.code === "Space" || e.key === "ArrowRight") && state.session) {
+    e.preventDefault();
+    if (state.session.status === "question") triggerReveal();
+    else if (state.session.status === "reveal") {
+      const nextIdx = state.session.currentIndex + 1;
+      if (nextIdx < state.session.selectedQuestions.length) startQuestion(nextIdx);
+      else finishQuiz();
+    }
+  }
+});
+
+el.strategySelect.addEventListener("change", syncStrategyUI);
+el.modeSelect.addEventListener("change", syncModeUI);
+el.btnCreate.addEventListener("click", createSession);
+el.btnStart.addEventListener("click", () => startQuestion(0));
+el.btnForceReveal.addEventListener("click", triggerReveal);
+el.btnNextQuestion.addEventListener("click", () => startQuestion((state.session?.currentIndex ?? 0) + 1));
+el.btnFinishQuiz.addEventListener("click", finishQuiz);
+el.btnNewSession.addEventListener("click", () => {
+  cleanupListeners(); state.pin = null; state.session = null;
+  el.pinBadge.classList.add("hidden"); el.finishPanel.classList.add("hidden"); el.setupPanel.classList.remove("hidden");
+});
+el.btnFullscreen.addEventListener("click", toggleFullscreen);
+el.btnLogout.addEventListener("click", () => logout());
+
+watchAuth(async (user) => {
+  if (!user) { window.location.href = "index.html"; return; }
+  state.user = user;
+  await initCatalog();
+});

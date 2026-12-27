@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Classe V1 — Connexion</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="auth-body">
+  <header class="topbar">
+    <div class="topbar-left">
+      <strong>Quiz Classe V1</strong>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-logout" type="button" class="secondary hidden">Déconnexion</button>
+    </div>
+  </header>
+
+  <main class="container narrow">
+    <section class="card centered">
+      <h1>Quiz Classe</h1>
+      <p class="muted">
+        Connexion avec votre compte établissement. Aucun nom de domaine n'est affiché ici.
+      </p>
+
+      <p id="auth-error" class="alert error hidden"></p>
+      <p id="auth-status" class="alert info hidden"></p>
+
+      <div id="signed-out-box" class="stack">
+        <button id="btn-google-login" type="button" class="primary large">
+          Se connecter avec Google
+        </button>
+      </div>
+
+      <div id="signed-in-box" class="stack hidden">
+        <p id="user-label" class="badge"></p>
+        <div class="route-actions">
+          <a id="link-eleve" href="eleve.html" class="btn primary">Espace Élève</a>
+          <a id="link-prof" href="prof.html" class="btn secondary">Espace Professeur</a>
+        </div>
+        <small class="muted">
+          L'accès effectif aux droits de pilotage ou de participation est vérifié côté serveur.
+        </small>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { loginWithGoogle, logout, watchAuth, getAuthErrorMessage } from "./js/auth.js";
+
+    const el = {
+      error: document.getElementById("auth-error"),
+      status: document.getElementById("auth-status"),
+      signedOutBox: document.getElementById("signed-out-box"),
+      signedInBox: document.getElementById("signed-in-box"),
+      userLabel: document.getElementById("user-label"),
+      btnLogin: document.getElementById("btn-google-login"),
+      btnLogout: document.getElementById("btn-logout")
+    };
+
+    function showError(msg) {
+      el.error.textContent = msg;
+      el.error.classList.remove("hidden");
+    }
+    function clearError() {
+      el.error.textContent = "";
+      el.error.classList.add("hidden");
+    }
+    function showStatus(msg) {
+      if (!msg) {
+        el.status.classList.add("hidden");
+        return;
+      }
+      el.status.textContent = msg;
+      el.status.classList.remove("hidden");
+    }
+
+    el.btnLogin.addEventListener("click", async () => {
+      clearError();
+      showStatus("Ouverture de la fenêtre de connexion…");
+      el.btnLogin.disabled = true;
+      try {
+        await loginWithGoogle();
+      } catch (err) {
+        showStatus("");
+        showError(getAuthErrorMessage(err));
+      } finally {
+        el.btnLogin.disabled = false;
+      }
+    });
+
+    el.btnLogout.addEventListener("click", async () => {
+      clearError();
+      showStatus("");
+      await logout();
+    });
+
+    watchAuth((user) => {
+      clearError();
+      if (!user) {
+        showStatus("");
+        el.signedOutBox.classList.remove("hidden");
+        el.signedInBox.classList.add("hidden");
+        el.btnLogout.classList.add("hidden");
+        return;
+      }
+      el.signedOutBox.classList.add("hidden");
+      el.signedInBox.classList.remove("hidden");
+      el.btnLogout.classList.remove("hidden");
+      el.userLabel.textContent = user.displayName || "Compte connecté";
+      showStatus("Session authentifiée. Choisissez votre espace.");
+    });
+  </script>
+</body>
+</html>

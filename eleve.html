@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Joueur — Quiz Classe V1</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="student-body">
+  <header class="topbar">
+    <div class="topbar-left">
+      <strong>Quiz Classe</strong>
+      <span id="hud-pseudo" class="badge hidden">—</span>
+      <span id="hud-score" class="badge hidden">0 pts</span>
+      <span id="hud-lives" class="badge hidden"></span>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-leave" type="button" class="secondary hidden">Quitter</button>
+      <button id="btn-logout" type="button" class="secondary">Déconnexion</button>
+    </div>
+  </header>
+
+  <main class="container narrow">
+    <p id="student-error" class="alert error hidden"></p>
+    <p id="student-info" class="alert info hidden"></p>
+
+    <section id="join-panel" class="card">
+      <h1>Rejoindre la session</h1>
+      <form id="join-form" class="stack">
+        <label class="field">
+          <span>Code PIN</span>
+          <input id="pin-input" type="text" inputmode="numeric" maxlength="6" placeholder="Ex. 123456" required />
+        </label>
+        <label class="field">
+          <span>Pseudo (1 à 10 caractères)</span>
+          <input id="pseudo-input" type="text" maxlength="10" placeholder="Ex. Léa" required />
+        </label>
+        <label id="team-field" class="field hidden">
+          <span>Équipe</span>
+          <select id="team-select"></select>
+        </label>
+        <button id="btn-join" type="submit" class="primary">Rejoindre</button>
+      </form>
+    </section>
+
+    <section id="waiting-panel" class="card centered hidden">
+      <h2>Salle d'attente</h2>
+      <p id="waiting-text" class="muted">En attente du lancement par le professeur…</p>
+    </section>
+
+    <section id="play-panel" class="card hidden">
+      <div class="live-bar">
+        <span id="q-index" class="badge">Question 1 / 1</span>
+        <span id="q-timer" class="timer-badge">0s</span>
+      </div>
+      <h2 id="q-prompt" class="prompt-student"></h2>
+      <div id="q-media-wrap" class="media-wrap hidden">
+        <img id="q-media" alt="Illustration de la question" class="zoomable" />
+        <small class="muted">Cliquer sur l'image pour agrandir</small>
+      </div>
+      <form id="answer-form" class="stack">
+        <label id="bet-wrap" class="field hidden">
+          <span>Mise (mode Pari, max <span id="bet-max">0</span> pts)</span>
+          <input id="bet-input" type="number" min="0" value="0" />
+        </label>
+        <div id="q-controls" class="stack"></div>
+        <button id="btn-submit-answer" type="submit" class="primary">Valider la réponse</button>
+      </form>
+      <div id="submitted-banner" class="alert info hidden">
+        Réponse enregistrée. Patientez jusqu'à la correction…
+      </div>
+      <div id="reveal-panel" class="reveal-box hidden">
+        <h3 id="reveal-verdict"></h3>
+        <p id="reveal-delta"></p>
+        <p><strong>Correction :</strong> <span id="reveal-answer"></span></p>
+        <p id="reveal-explanation" class="muted"></p>
+      </div>
+    </section>
+
+    <section id="end-panel" class="card centered hidden">
+      <h2>Partie terminée</h2>
+      <p id="end-score" class="score-giant">0 pts</p>
+      <p id="end-rank" class="muted"></p>
+      <button id="btn-replay-join" type="button" class="primary">Rejoindre une autre session</button>
+    </section>
+  </main>
+
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <button id="lightbox-close" type="button" class="lightbox-close" aria-label="Fermer">✕</button>
+    <img id="lightbox-img" alt="Agrandissement" />
+  </div>
+
+  <script type="module" src="js/eleve.js"></script>
+</body>
+</html>
