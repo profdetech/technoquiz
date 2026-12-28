@@ -799,37 +799,66 @@ function resetToSetup() {
 // Mode test local (sans écriture Firestore) reprenant l'interface élève
 const testState = { questions: [], index: 0, correctCount: 0, startedPerf: 0 };
 
+function shuffleTestIndices(length) {
+  const arr = Array.from({ length }, (_, i) => i);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 function buildTestControls(q) {
   el.testQControls.innerHTML = "";
   const shapes = ["▲", "◆", "●", "■"];
   const optClasses = ["opt-a", "opt-b", "opt-c", "opt-d"];
+  const isInstantSubmit = q.type === "qcm_single" || q.type === "true_false";
+  el.btnTestSubmit?.classList.toggle("hidden", isInstantSubmit);
+
   if (q.type === "qcm_single") {
-    (q.options || []).forEach((opt, i) => {
-      const cls = optClasses[i % optClasses.length];
-      const sym = shapes[i % shapes.length];
-      el.testQControls.innerHTML += `<label class="choice-card ${cls}"><input type="radio" name="test_qcm_single" value="${i}" required /><span class="choice-shape" aria-hidden="true">${sym}</span><span>${escapeHtml(opt)}</span></label>`;
+    const order = shuffleTestIndices((q.options || []).length);
+    order.forEach((origIdx, pos) => {
+      const opt = q.options[origIdx];
+      const cls = optClasses[pos % optClasses.length];
+      const sym = shapes[pos % shapes.length];
+      el.testQControls.innerHTML += `<label class="choice-card ${cls}"><input type="radio" name="test_qcm_single" value="${origIdx}" required /><span class="choice-shape" aria-hidden="true">${sym}</span><span>${escapeHtml(opt)}</span></label>`;
+    });
+    el.testQControls.querySelectorAll('input[name="test_qcm_single"]').forEach((inp) => {
+      inp.addEventListener("change", () => el.testAnswerForm.requestSubmit());
     });
   } else if (q.type === "qcm_multi") {
-    (q.options || []).forEach((opt, i) => {
-      const cls = optClasses[i % optClasses.length];
-      const sym = shapes[i % shapes.length];
-      el.testQControls.innerHTML += `<label class="choice-card ${cls}"><input type="checkbox" name="test_qcm_multi" value="${i}" /><span class="choice-shape" aria-hidden="true">${sym}</span><span>${escapeHtml(opt)}</span></label>`;
+    const order = shuffleTestIndices((q.options || []).length);
+    order.forEach((origIdx, pos) => {
+      const opt = q.options[origIdx];
+      const cls = optClasses[pos % optClasses.length];
+      const sym = shapes[pos % shapes.length];
+      el.testQControls.innerHTML += `<label class="choice-card ${cls}"><input type="checkbox" name="test_qcm_multi" value="${origIdx}" /><span class="choice-shape" aria-hidden="true">${sym}</span><span>${escapeHtml(opt)}</span></label>`;
     });
   } else if (q.type === "true_false") {
     el.testQControls.innerHTML = `<label class="choice-card opt-true"><input type="radio" name="test_true_false" value="true" required /><span class="choice-shape" aria-hidden="true">✓</span><span>Vrai</span></label><label class="choice-card opt-false"><input type="radio" name="test_true_false" value="false" required /><span class="choice-shape" aria-hidden="true">✗</span><span>Faux</span></label>`;
+    el.testQControls.querySelectorAll('input[name="test_true_false"]').forEach((inp) => {
+      inp.addEventListener("change", () => el.testAnswerForm.requestSubmit());
+    });
   } else if (q.type === "short_text" || q.type === "fill_blank") {
     el.testQControls.innerHTML = `<input id="test-text-answer" type="text" placeholder="Votre réponse…" autocomplete="off" required />`;
   } else if (q.type === "numeric") {
     el.testQControls.innerHTML = `<input id="test-num-answer" type="number" step="any" placeholder="Valeur numérique" required />`;
   } else if (q.type === "ordering") {
-    (q.items || []).forEach((txt, i) => {
-      const opts = (q.items || []).map((_, pos) => `<option value="${pos}" ${pos === i ? "selected" : ""}>Position ${pos + 1}</option>`).join("");
-      el.testQControls.innerHTML += `<div class="order-row"><span>${escapeHtml(txt)}</span><select class="test-order-select" data-item-index="${i}">${opts}</select></div>`;
+    const items = q.items || [];
+    const order = shuffleTestIndices(items.length);
+    const opts = `<option value="" selected disabled>Choisir…</option>` +
+      items.map((_, pos) => `<option value="${pos}">Position ${pos + 1}</option>`).join("");
+    order.forEach((origIdx) => {
+      el.testQControls.innerHTML += `<div class="order-row"><span>${escapeHtml(items[origIdx])}</span><select class="test-order-select" data-item-index="${origIdx}" required>${opts}</select></div>`;
     });
   } else if (q.type === "matching") {
-    const opts = (q.right || []).map((r, j) => `<option value="${j}">${escapeHtml(r)}</option>`).join("");
-    (q.left || []).forEach((l, i) => {
-      el.testQControls.innerHTML += `<div class="order-row"><span>${escapeHtml(l)}</span><select class="test-match-select" data-left-index="${i}">${opts}</select></div>`;
+    const left = q.left || [];
+    const right = q.right || [];
+    const leftOrder = shuffleTestIndices(left.length);
+    const opts = `<option value="" selected disabled>Choisir…</option>` +
+      right.map((r, j) => `<option value="${j}">${escapeHtml(r)}</option>`).join("");
+    leftOrder.forEach((origIdx) => {
+      el.testQControls.innerHTML += `<div class="order-row"><span>${escapeHtml(left[origIdx])}</span><select class="test-match-select" data-left-index="${origIdx}" required>${opts}</select></div>`;
     });
   }
 }
@@ -841,12 +870,16 @@ function collectTestAnswer(q) {
   if (q.type === "short_text" || q.type === "fill_blank") return document.getElementById("test-text-answer")?.value ?? "";
   if (q.type === "numeric") { const r = document.getElementById("test-num-answer")?.value; return r === "" || r === undefined ? null : Number(r); }
   if (q.type === "ordering") {
-    const entries = [...el.testQControls.querySelectorAll(".test-order-select")].map((sel) => ({ itemIndex: Number(sel.dataset.itemIndex), position: Number(sel.value) }));
+    const selects = [...el.testQControls.querySelectorAll(".test-order-select")];
+    if (selects.some((sel) => sel.value === "")) return null;
+    const entries = selects.map((sel) => ({ itemIndex: Number(sel.dataset.itemIndex), position: Number(sel.value) }));
     entries.sort((a, b) => a.position - b.position);
     return entries.map((e) => e.itemIndex);
   }
   if (q.type === "matching") {
-    return [...el.testQControls.querySelectorAll(".test-match-select")].map((sel) => ({ leftIndex: Number(sel.dataset.leftIndex), rightIndex: Number(sel.value) }));
+    const selects = [...el.testQControls.querySelectorAll(".test-match-select")];
+    if (selects.some((sel) => sel.value === "")) return null;
+    return selects.map((sel) => ({ leftIndex: Number(sel.dataset.leftIndex), rightIndex: Number(sel.value) }));
   }
   return null;
 }
