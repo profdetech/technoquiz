@@ -46,7 +46,7 @@
             <input id="pool-count-input" type="number" min="1" max="100" value="10" />
           </label>
           <div class="field">
-            <span>Mode de jeu (12 modes)</span>
+            <span>Mode de jeu (16 modes)</span>
             <select id="mode-select" class="hidden" aria-hidden="true">
               <option value="normal">1. Normal (type Kahoot)</option>
               <option value="speed">2. Bonus rapidité pur</option>
@@ -60,6 +60,10 @@
               <option value="team">10. Mode Équipe</option>
               <option value="hybrid_streak_speed">11. Hybride Série + Vitesse</option>
               <option value="survival">12. Survie (3 vies, configurable)</option>
+              <option value="sprint_blitz">13. Sprint Blitz</option>
+              <option value="double_or_nothing">14. Quitte ou double</option>
+              <option value="question_pool">15. Cagnotte / question</option>
+              <option value="session_pool">16. Cagnotte globale</option>
             </select>
             <div id="mode-buttons" class="mode-btn-grid" role="group" aria-label="Sélection du mode de jeu">
               <button type="button" class="mode-btn active" data-mode="normal">Normal</button>
@@ -74,6 +78,10 @@
               <button type="button" class="mode-btn" data-mode="team">Équipe</button>
               <button type="button" class="mode-btn" data-mode="hybrid_streak_speed">Hybride</button>
               <button type="button" class="mode-btn" data-mode="survival">Survie</button>
+              <button type="button" class="mode-btn" data-mode="sprint_blitz">Sprint Blitz</button>
+              <button type="button" class="mode-btn" data-mode="double_or_nothing">Quitte ou double</button>
+              <button type="button" class="mode-btn" data-mode="question_pool">Cagnotte / Q</button>
+              <button type="button" class="mode-btn" data-mode="session_pool">Cagnotte globale</button>
             </div>
           </div>
 
@@ -86,6 +94,14 @@
             <label id="param-starting-score-wrap" class="field hidden">
               <span>Capital de départ (pts)</span>
               <input id="param-starting-score" type="number" min="0" max="10000" step="100" value="1000" />
+            </label>
+            <label id="param-global-pool-wrap" class="field hidden">
+              <span>Cagnotte globale (pts)</span>
+              <input id="param-global-pool" type="number" min="1000" max="100000" step="1000" value="20000" />
+            </label>
+            <label id="param-timer-reduction-wrap" class="field hidden">
+              <span class="param-slider-label"><span>Réduction du timer</span><strong id="param-timer-reduction-val">40%</strong></span>
+              <input id="param-timer-reduction" type="range" min="10" max="70" step="5" value="40" />
             </label>
             <label id="param-speed-split-wrap" class="field hidden">
               <span class="param-slider-label"><span>Répartition Base / Vitesse</span><strong id="param-speed-split-val">50% / 50%</strong></span>

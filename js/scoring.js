@@ -10,7 +10,11 @@ export const GAME_MODES = [
   "boss",
   "comeback",
   "team",
-  "hybrid_streak_speed"
+  "hybrid_streak_speed",
+  "sprint_blitz",
+  "double_or_nothing",
+  "question_pool",
+  "session_pool"
 ];
 
 export function normalizeText(value) {
@@ -242,6 +246,29 @@ export function computeScoreUpdate({
     case "speed":
       pointsDelta = evalResult.isCorrect ? Math.round(basePoints * speedFactor) : 0;
       break;
+    case "sprint_blitz": {
+      const bw = modeConfig.baseWeight ?? 0.2;
+      const sw = modeConfig.speedWeight ?? (1 - bw);
+      pointsDelta = evalResult.isCorrect ? Math.round(basePoints * (bw + sw * speedFactor)) : 0;
+      break;
+    }
+    case "double_or_nothing": {
+      const totalQ = Number(modeConfig.totalQuestions ?? 1);
+      const isLastTwo = questionIndex >= Math.max(0, totalQ - 2);
+      if (isLastTwo) {
+        pointsDelta = evalResult.isCorrect ? Math.round(basePoints * 2) : -Math.floor(prevScore / 2);
+      } else {
+        const bw = modeConfig.baseWeight ?? 0.5;
+        const sw = modeConfig.speedWeight ?? (1 - bw);
+        pointsDelta = evalResult.isCorrect ? Math.round(basePoints * (bw + sw * speedFactor)) : 0;
+      }
+      break;
+    }
+    case "question_pool":
+    case "session_pool":
+      // La cagnotte est répartie entre les k bonnes réponses dans applyPoolDistribution()
+      pointsDelta = 0;
+      break;
     case "precision":
       pointsDelta = Math.round(basePoints * evalResult.accuracy);
       break;
@@ -349,6 +376,47 @@ export function computeScoreUpdate({
     answersCount: nextAnswersCount,
     avgResponseMs: nextAvgResponseMs
   };
+}
+
+function getDifficultyWeight(difficulty) {
+  const d = String(difficulty ?? "").toLowerCase();
+  if (d === "easy" || d === "facile") return 1;
+  if (d === "medium" || d === "moyen") return 1.5;
+  if (d === "hard" || d === "difficile") return 2;
+  return 1;
+}
+
+/**
+ * Répartit la cagnotte entre les k bonnes réponses pour question_pool et session_pool.
+ */
+export function applyPoolDistribution(evaluations, { mode, question, questions = [], modeConfig = {} }) {
+  if (mode !== "question_pool" && mode !== "session_pool") return evaluations;
+  const correctEvals = evaluations.filter((ev) => ev && ev.isCorrect && ev.hasAnswered !== false && !ev.newlyEliminated);
+  const k = correctEvals.length;
+  if (k === 0) return evaluations;
+
+  let pool = Math.max(0, Number(question?.points ?? 1000));
+  if (mode === "session_pool") {
+    const globalPool = Math.max(0, Number(modeConfig.globalPool ?? 20000));
+    const totalWeight = questions.length > 0
+      ? questions.reduce((sum, q) => sum + getDifficultyWeight(q?.difficulty), 0)
+      : Math.max(1, Number(modeConfig.totalQuestions ?? 1));
+    const qWeight = getDifficultyWeight(question?.difficulty);
+    pool = Math.round(globalPool * (qWeight / Math.max(1, totalWeight)));
+  }
+
+  const share = Math.round(pool / k);
+  const correctUids = new Set(correctEvals.map((e) => e.uid));
+
+  return evaluations.map((ev) => {
+    if (!correctUids.has(ev.uid)) return ev;
+    return {
+      ...ev,
+      pointsDelta: share,
+      pointsEarned: share,
+      score: Math.max(0, Number(ev.score ?? 0) + share)
+    };
+  });
 }
 
 /**

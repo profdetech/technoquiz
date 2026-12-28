@@ -4,7 +4,7 @@ import {
 import { app } from "./firebase-config.js";
 import { watchAuth, logout, getAuthErrorMessage } from "./auth.js";
 import { loadManifest, loadBanks, buildSessionSnapshot } from "./bank-loader.js";
-import { computeScoreUpdate, applyTieBreak, computeLeaderboard, isSurvivalMode, computeTeamStandings, evaluateQuestion } from "./scoring.js";
+import { computeScoreUpdate, applyPoolDistribution, applyTieBreak, computeLeaderboard, isSurvivalMode, computeTeamStandings, evaluateQuestion } from "./scoring.js";
 
 const db = getFirestore(app);
 
@@ -34,6 +34,11 @@ const el = {
   paramLivesVal: document.getElementById("param-lives-val"),
   paramStartingScoreWrap: document.getElementById("param-starting-score-wrap"),
   paramStartingScore: document.getElementById("param-starting-score"),
+  paramGlobalPoolWrap: document.getElementById("param-global-pool-wrap"),
+  paramGlobalPool: document.getElementById("param-global-pool"),
+  paramTimerReductionWrap: document.getElementById("param-timer-reduction-wrap"),
+  paramTimerReduction: document.getElementById("param-timer-reduction"),
+  paramTimerReductionVal: document.getElementById("param-timer-reduction-val"),
   paramSpeedSplitWrap: document.getElementById("param-speed-split-wrap"),
   paramSpeedSplit: document.getElementById("param-speed-split"),
   paramSpeedSplitVal: document.getElementById("param-speed-split-val"),
@@ -203,11 +208,16 @@ const MODE_DEFAULTS = {
   boss: { basePct: 50, bossMult: 2, showSpeedSplit: true, showBossMult: true, fixed: ["Question Boss : dernière question du quiz", "Mauvaise réponse : 0 pt"] },
   comeback: { basePct: 50, showSpeedSplit: true, fixed: ["Bonus ×1,25 si score = 0 avant la question", "Mauvaise réponse : 0 pt"] },
   team: { basePct: 50, showSpeedSplit: true, fixed: ["Classement équipes calculé à la moyenne", "Affiché à chaque question et sur le podium final"] },
-  hybrid_streak_speed: { basePct: 60, streakCap: 6, showSpeedSplit: true, showStreakCap: true, fixed: ["Combine vitesse + série (+15% par bonne réponse consécutive)", "Mauvaise réponse : série remise à 0"] }
+  hybrid_streak_speed: { basePct: 60, streakCap: 6, showSpeedSplit: true, showStreakCap: true, fixed: ["Combine vitesse + série (+15% par bonne réponse consécutive)", "Mauvaise réponse : série remise à 0"] },
+  sprint_blitz: { basePct: 20, timerReductionPct: 40, showSpeedSplit: true, showTimerReduction: true, fixed: ["Timer réduit selon le pourcentage réglé (min 5s)", "Bonus vitesse fort"] },
+  double_or_nothing: { basePct: 50, showSpeedSplit: true, fixed: ["2 dernières questions : bonne = 2 × points, mauvaise = score ÷ 2", "Questions précédentes : score normal"] },
+  question_pool: { fixed: ["Chaque question met en jeu question.points", "Partagé entre les k bonnes réponses : round(pool / k)"] },
+  session_pool: { globalPool: 20000, showGlobalPool: true, fixed: ["Cagnotte globale répartie par difficulté (facile=1, moyen=1.5, difficile=2)", "Part de la manche divisée entre les bonnes réponses"] }
 };
 
 function updateParamLabels() {
   if (el.paramLivesVal && el.paramLives) el.paramLivesVal.textContent = el.paramLives.value;
+  if (el.paramTimerReductionVal && el.paramTimerReduction) el.paramTimerReductionVal.textContent = `${el.paramTimerReduction.value}%`;
   if (el.paramSpeedSplitVal && el.paramSpeedSplit) {
     const basePct = Number(el.paramSpeedSplit.value);
     el.paramSpeedSplitVal.textContent = `${basePct}% / ${100 - basePct}%`;
@@ -225,11 +235,15 @@ function syncModeUI() {
   });
   el.paramLivesWrap?.classList.toggle("hidden", !def.showLives);
   el.paramStartingScoreWrap?.classList.toggle("hidden", !def.showStartingScore);
+  el.paramGlobalPoolWrap?.classList.toggle("hidden", !def.showGlobalPool);
+  el.paramTimerReductionWrap?.classList.toggle("hidden", !def.showTimerReduction);
   el.paramSpeedSplitWrap?.classList.toggle("hidden", !def.showSpeedSplit);
   el.paramStreakCapWrap?.classList.toggle("hidden", !def.showStreakCap);
   el.paramBossMultWrap?.classList.toggle("hidden", !def.showBossMult);
   if (def.lives !== undefined && el.paramLives) el.paramLives.value = String(def.lives);
   if (def.startingScore !== undefined && el.paramStartingScore) el.paramStartingScore.value = String(def.startingScore);
+  if (def.globalPool !== undefined && el.paramGlobalPool) el.paramGlobalPool.value = String(def.globalPool);
+  if (def.timerReductionPct !== undefined && el.paramTimerReduction) el.paramTimerReduction.value = String(def.timerReductionPct);
   if (def.basePct !== undefined && el.paramSpeedSplit) el.paramSpeedSplit.value = String(def.basePct);
   if (def.streakCap !== undefined && el.paramStreakCap) el.paramStreakCap.value = String(def.streakCap);
   if (def.bossMult !== undefined && el.paramBossMult) el.paramBossMult.value = String(def.bossMult);
@@ -284,6 +298,8 @@ async function createSession() {
       startingLives: livesVal,
       lives: livesVal,
       startingScore: def.showStartingScore ? Math.max(0, Number(el.paramStartingScore?.value) || 0) : 0,
+      globalPool: def.showGlobalPool ? Math.max(0, Number(el.paramGlobalPool?.value) || 20000) : 0,
+      timerReductionPct: def.showTimerReduction ? Math.max(0, Math.min(80, Number(el.paramTimerReduction?.value) || 40)) : 0,
       baseWeight: basePct !== null ? basePct / 100 : undefined,
       speedWeight: basePct !== null ? (100 - basePct) / 100 : undefined,
       streakCap: def.showStreakCap ? Math.max(1, Number(el.paramStreakCap?.value) || 6) : 6,
@@ -523,7 +539,14 @@ async function applyScoresBatchAndReveal(pin, session, questionIndex, question) 
     return computeScoreUpdate({ mode: session.gameMode, question, answer, player, modeConfig });
   });
 
-  const evaluations = applyTieBreak(rawEvaluations, { tieBonus: Number(modeConfig.tieBonus ?? 0) });
+  const pooledEvaluations = applyPoolDistribution(rawEvaluations, {
+    mode: session.gameMode,
+    question,
+    questions: session.selectedQuestions || [],
+    modeConfig
+  });
+
+  const evaluations = applyTieBreak(pooledEvaluations, { tieBonus: Number(modeConfig.tieBonus ?? 0) });
 
   // Calcul du classement après cette question (gère les égalités : 1, 1, 3)
   const projectedPlayers = state.players.map((player) => {
@@ -578,6 +601,11 @@ async function startQuestion(index) {
   if (!state.pin || !state.session) return;
   const question = state.session.selectedQuestions[index];
   if (!question) return;
+  const baseTimerSec = Number(question.timerSec || 20);
+  const reductionPct = Number(state.session.modeConfig?.timerReductionPct || 0);
+  const effectiveTimerSec = state.session.gameMode === "sprint_blitz" && reductionPct > 0
+    ? Math.max(5, Math.round(baseTimerSec * (1 - reductionPct / 100)))
+    : baseTimerSec;
   const startingScore = Number(state.session.modeConfig?.startingScore ?? 0);
   if (index === 0 && startingScore > 0 && state.players.length > 0) {
     const batch = writeBatch(db);
@@ -587,13 +615,13 @@ async function startQuestion(index) {
       }
     }
     batch.update(doc(db, "sessions", state.pin), {
-      status: "question", currentIndex: index, timerSec: question.timerSec || 20, questionStartedAt: serverTimestamp()
+      status: "question", currentIndex: index, timerSec: effectiveTimerSec, questionStartedAt: serverTimestamp()
     });
     await batch.commit();
     return;
   }
   await updateDoc(doc(db, "sessions", state.pin), {
-    status: "question", currentIndex: index, timerSec: question.timerSec || 20, questionStartedAt: serverTimestamp()
+    status: "question", currentIndex: index, timerSec: effectiveTimerSec, questionStartedAt: serverTimestamp()
   });
 }
 async function triggerReveal() {
@@ -733,7 +761,7 @@ el.modeButtons?.addEventListener("click", (e) => {
   el.modeSelect.value = btn.dataset.mode;
   syncModeUI();
 });
-[el.paramLives, el.paramSpeedSplit, el.paramStreakCap, el.paramBossMult].forEach((inp) => {
+[el.paramLives, el.paramTimerReduction, el.paramSpeedSplit, el.paramStreakCap, el.paramBossMult].forEach((inp) => {
   inp?.addEventListener("input", updateParamLabels);
 });
 syncModeUI();

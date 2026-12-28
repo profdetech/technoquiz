@@ -1,69 +1,27 @@
-# Mode de jeu et scoring — Quiz Classe V1
+# Modes de jeu — Quiz Classe V1
 
-Ce document décrit le fonctionnement global de l'application et le détail du calcul des scores par mode de jeu.
+Ce document résume simplement les **16 modes de jeu** disponibles lors de la préparation d'une session professeur.
 
+| # | Mode | Id technique | Principe simple | Paramètres réglables |
+| :-: | :--- | :--- | :--- | :--- |
+| 1 | **Normal** | `normal` | Bonne réponse = base + bonus vitesse. Mauvaise réponse = 0 pt. | Répartition Base / Vitesse (défaut 50% / 50%) |
+| 2 | **Rapidité** | `speed` | Seule la vitesse compte (0% base / 100% vitesse). | — |
+| 3 | **Mort subite** | `sudden_death` | 1 erreur ou non-réponse = élimination immédiate. | Vies (défaut 1), Base / Vitesse |
+| 4 | **Mode 3 vies** | `three_lives` | -1 vie par erreur ou non-réponse. Éliminé à 0 vie. | Vies (défaut 3), Base / Vitesse |
+| 5 | **Mode Pari** | `bet` | L'élève mise une partie de ses points : +mise si juste, -mise si faux. | Capital de départ (défaut 1 000 pts) |
+| 6 | **Combo / Série** | `combo` | Chaque bonne réponse de suite augmente le bonus (+15%). Erreur = retour à 0. | Plafond de série (défaut 6) |
+| 7 | **Précision** | `precision` | Zéro bonus vitesse. Points partiels possibles (ex. QCM multi). | — |
+| 8 | **Boss** | `boss` | La dernière question vaut beaucoup plus cher. | Multiplicateur Boss (défaut ×2), Base / Vitesse |
+| 9 | **Remontada** | `comeback` | Un élève à 0 pt reçoit un bonus ×1,25 pour revenir dans la partie. | Base / Vitesse |
+| 10 | **Équipe** | `team` | Classement par moyenne d'équipe affiché à chaque question et à la fin. | Nombre d'équipes (2 à 4), Base / Vitesse |
+| 11 | **Hybride** | `hybrid_streak_speed` | Combine le bonus de vitesse et le bonus de série. | Plafond de série (défaut 6), Base / Vitesse |
+| 12 | **Survie** | `survival` | Comme 3 vies, éliminé à 0 vie (mode entraînement possible). | Vies (défaut 3), Base / Vitesse |
+| 13 | **Sprint Blitz** | `sprint_blitz` | Timer plus court et gros bonus de vitesse. | Réduction timer (défaut 40%), Base / Vitesse |
+| 14 | **Quitte ou double** | `double_or_nothing` | Sur les **2 dernières questions** : juste = `2 × points`, faux = `score ÷ 2`. | Base / Vitesse (questions précédentes) |
+| 15 | **Cagnotte / Q** | `question_pool` | Chaque question vaut `question.points`, partagés entre les `k` bonnes réponses. | — |
+| 16 | **Cagnotte globale** | `session_pool` | Une cagnotte totale est répartie selon la difficulté (`facile=1`, `moyen=1.5`, `difficile=2`), puis partagée entre les bonnes réponses. | Cagnotte globale (défaut 20 000 pts) |
 
-## 1. Scoring
-
-Le calcul des scores est centralisé dans `js/scoring.js` : fonction `computeScoreUpdate({ mode, question, answer, player, modeConfig })`.
-
-### 2.1 Entrées communes
-
-- `basePoints` : `question.points` (défaut 1000)
-- `speedFactor` : `1 − elapsed/duration`, borné entre 0 et 1, avec un seuil de grâce `graceMs` (défaut 250 ms) pour absorber la latence Wi-Fi
-- `accuracy` : proportion de bonnes parties (1 pour un QCM simple, partiel pour `qcm_multi`/`ordering`/`matching`)
-- `streak` : série de bonnes réponses consécutives, multiplicateur `1 + min(streak, 6) * 0.15`
-
-### 1.2 Les 11 modes de jeu
-
-| # | Mode | Formule / règle |
-|---|------|-----------------|
-| 1 | **Normal** (type Kahoot) | `base × (0.5 + 0.5 × speedFactor)` si bonne réponse, sinon 0 |
-| 2 | **Speed** (bonus rapidité pur) | `base × speedFactor` si bonne réponse, sinon 0 |
-| 3 | **Sudden death** (mort subite) | Bonne réponse : `base × (0.7 + 0.3 × speedFactor)`. Mauvaise réponse : 0 vie, éliminé |
-| 4 | **3 vies** | Bonne réponse : `base × (0.7 + 0.3 × speedFactor)`. Mauvaise réponse : −1 vie, éliminé à 0 vie |
-| 5 | **Pari (bet)** | L'élève mise une part de ses points. Bonne réponse : `+mise`. Mauvaise : `−mise` (borné à ≥ 0) |
-| 6 | **Combo (streak)** | `base × streakMult` si bonne réponse, sinon 0 ; streak remis à 0 sur erreur |
-| 7 | **Précis (zero vitesse)** | `base × accuracy` (vitesse ignorée, exactitude pure) |
-| 8 | **Boss** (all-in / question boss) | Dernière question (ou périodique selon `bossEveryN`) : `base × (0.5 + 0.5 × speedFactor) × bossMultiplier` (défaut ×2) si bonne réponse |
-| 9 | **Comeback** (élimination douce / remontada) | Bonne réponse : `base × (0.5 + 0.5 × speedFactor) × 1.25` si score = 0, sinon ×1. Mauvaise : 0 |
-| 10 | **Équipe** | Score individuel comme le mode normal ; classement d'équipe sur la **moyenne** des scores des membres |
-| 11 | **Hybride série + vitesse** | `base × (0.6 + 0.4 × speedFactor) × streakMult` si bonne réponse |
-
-### 1.3 Détail par type de question
-
-La fonction `evaluateQuestion(question, submittedValue)` détermine `isCorrect` et `accuracy` :
-
-- **qcm_single** : exact si l'index choisi correspond à `question.answer`.
-- **true_false** : exact si la valeur booléenne correspond.
-- **qcm_multi** : exact si l'ensemble des choix cochés correspond exactement aux bonnes réponses ; accuracy partielle `(hits − wrong) / nbAttendu`.
-- **short_text / fill_blank** : normalisation (suppression accents, casse, espaces multiples) puis comparaison avec `acceptedAnswers`.
-- **numeric** : exact si `|valeur − réponse| ≤ tolerance`.
-- **ordering** : exact si l'ordre correspond ; accuracy = nombre de positions bien placées / total.
-- **matching** : exact si toutes les paires `left:right` correspondent ; accuracy = paires justes / total.
-
-### 1.4 Mise à jour du joueur
-
-À chaque révélation, `computeScoreUpdate` retourne :
-
-| Champ | Signification |
-|-------|---------------|
-| `score` | Score cumulé (jamais négatif, `Math.max(0, prevScore + pointsDelta)`) |
-| `lives` | Vies restantes (modes 3 vies / sudden death) |
-| `streak` | Série en cours (0 après une erreur) |
-| `eliminated` | Joueur éliminé ou non |
-| `answersCount` | Nombre de questions répondues |
-| `avgResponseMs | Temps moyen de réponse (départage des égalités) |
-
-### 1.5 Classement
-
-- **Individuel** : tri par `éliminé` (non éliminés d'abord), puis `score` décroissant, puis `avgResponseMs` croissant.
-- **Équipes** : score d'équipe = moyenne des scores des membres ; tri par moyenne décroissante, puis temps moyen croissant.
-
-### 1.6 Cas particuliers
-
-- Joueur éliminé sans `allowPracticeAfterOut` : `pointsDelta = 0`, score gelé, streak remis à 0.
-- Joueur éliminé avec entraînement autorisé : il continue à répondre mais `pointsDelta = 0`.
-- Pas de réponse dans le délai : considéré comme une mauvaise réponse (speedFactor = 0, isCorrect = false).
-
-
+## Règles communes
+- **Classement** : trié par joueurs non éliminés, score décroissant, temps total croissant, série décroissante, puis pseudo.
+- **Égalités** : deux joueurs ex-æquo partagent le même rang et la place suivante est sautée (`1, 1, 3`).
+- **Thèmes visuels** : le thème (`voxel_craft` par défaut) est indépendant du mode de jeu.
