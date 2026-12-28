@@ -233,9 +233,12 @@ export function computeScoreUpdate({
   let nextEliminated = prevEliminated;
 
   switch (mode) {
-    case "normal":
-      pointsDelta = evalResult.isCorrect ? Math.round(basePoints * (0.5 + 0.5 * speedFactor)) : 0;
+    case "normal": {
+      const bw = modeConfig.baseWeight ?? 0.5;
+      const sw = modeConfig.speedWeight ?? (1 - bw);
+      pointsDelta = evalResult.isCorrect ? Math.round(basePoints * (bw + sw * speedFactor)) : 0;
       break;
+    }
     case "speed":
       pointsDelta = evalResult.isCorrect ? Math.round(basePoints * speedFactor) : 0;
       break;
@@ -247,7 +250,9 @@ export function computeScoreUpdate({
       break;
     case "hybrid_streak_speed": {
       if (evalResult.isCorrect) {
-        const raw = Math.round(basePoints * (0.6 + 0.4 * speedFactor) * streakMult);
+        const bw = modeConfig.baseWeight ?? 0.6;
+        const sw = modeConfig.speedWeight ?? (1 - bw);
+        const raw = Math.round(basePoints * (bw + sw * speedFactor) * streakMult);
         pointsDelta = Math.max(pointsFloor, raw);
       } else {
         pointsDelta = 0;
@@ -261,16 +266,20 @@ export function computeScoreUpdate({
       break;
     }
     case "boss": {
+      const bw = modeConfig.baseWeight ?? 0.5;
+      const sw = modeConfig.speedWeight ?? (1 - bw);
       const totalQ = Number(modeConfig.totalQuestions ?? 1);
       const bossEveryN = Number(modeConfig.bossEveryN ?? 0);
       const isBoss = questionIndex === totalQ - 1 || (bossEveryN > 0 && (questionIndex + 1) % bossEveryN === 0);
       const bossMult = isBoss ? Math.max(1, Number(modeConfig.bossMultiplier ?? 2)) : 1;
-      pointsDelta = evalResult.isCorrect ? Math.round(basePoints * (0.5 + 0.5 * speedFactor) * bossMult) : 0;
+      pointsDelta = evalResult.isCorrect ? Math.round(basePoints * (bw + sw * speedFactor) * bossMult) : 0;
       break;
     }
     case "sudden_death":
       if (evalResult.isCorrect) {
-        pointsDelta = Math.round(basePoints * (0.7 + 0.3 * speedFactor));
+        const bw = modeConfig.baseWeight ?? 0.7;
+        const sw = modeConfig.speedWeight ?? (1 - bw);
+        pointsDelta = Math.round(basePoints * (bw + sw * speedFactor));
       } else {
         nextLives = 0;
         nextEliminated = eliminateOnZeroLives;
@@ -282,7 +291,9 @@ export function computeScoreUpdate({
     case "survival":
     case "three_lives":
       if (evalResult.isCorrect) {
-        pointsDelta = Math.round(basePoints * (0.7 + 0.3 * speedFactor));
+        const bw = modeConfig.baseWeight ?? 0.7;
+        const sw = modeConfig.speedWeight ?? (1 - bw);
+        pointsDelta = Math.round(basePoints * (bw + sw * speedFactor));
         if (Number(modeConfig.lifeRegenOnCorrect) > 0) {
           nextLives = prevLives + Number(modeConfig.lifeRegenOnCorrect);
         }
@@ -295,14 +306,19 @@ export function computeScoreUpdate({
       }
       break;
     case "comeback": {
+      const bw = modeConfig.baseWeight ?? 0.5;
+      const sw = modeConfig.speedWeight ?? (1 - bw);
       const underdogBonus = prevScore === 0 && evalResult.isCorrect ? 1.25 : 1;
-      pointsDelta = evalResult.isCorrect ? Math.round(basePoints * (0.5 + 0.5 * speedFactor) * underdogBonus) : 0;
+      pointsDelta = evalResult.isCorrect ? Math.round(basePoints * (bw + sw * speedFactor) * underdogBonus) : 0;
       break;
     }
     case "team":
-    default:
-      pointsDelta = evalResult.isCorrect ? Math.round(basePoints * (0.5 + 0.5 * speedFactor)) : 0;
+    default: {
+      const bw = modeConfig.baseWeight ?? 0.5;
+      const sw = modeConfig.speedWeight ?? (1 - bw);
+      pointsDelta = evalResult.isCorrect ? Math.round(basePoints * (bw + sw * speedFactor)) : 0;
       break;
+    }
   }
 
   if (prevEliminated && allowPracticeAfterOut) {

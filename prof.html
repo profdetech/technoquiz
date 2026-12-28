@@ -45,9 +45,9 @@
             <span>Nombre de questions (pool global)</span>
             <input id="pool-count-input" type="number" min="1" max="100" value="10" />
           </label>
-          <label class="field">
-            <span>Mode de jeu (11 modes)</span>
-            <select id="mode-select">
+          <div class="field">
+            <span>Mode de jeu (12 modes)</span>
+            <select id="mode-select" class="hidden" aria-hidden="true">
               <option value="normal">1. Normal (type Kahoot)</option>
               <option value="speed">2. Bonus rapidité pur</option>
               <option value="sudden_death">3. Mort subite</option>
@@ -59,8 +59,47 @@
               <option value="comeback">9. Élimination douce / Remontada</option>
               <option value="team">10. Mode Équipe</option>
               <option value="hybrid_streak_speed">11. Hybride Série + Vitesse</option>
+              <option value="survival">12. Survie (3 vies, configurable)</option>
             </select>
-          </label>
+            <div id="mode-buttons" class="mode-btn-grid" role="group" aria-label="Sélection du mode de jeu">
+              <button type="button" class="mode-btn active" data-mode="normal">Normal</button>
+              <button type="button" class="mode-btn" data-mode="speed">Rapidité</button>
+              <button type="button" class="mode-btn" data-mode="sudden_death">Mort subite</button>
+              <button type="button" class="mode-btn" data-mode="three_lives">3 vies</button>
+              <button type="button" class="mode-btn" data-mode="bet">Pari</button>
+              <button type="button" class="mode-btn" data-mode="combo">Combo / Série</button>
+              <button type="button" class="mode-btn" data-mode="precision">Précision</button>
+              <button type="button" class="mode-btn" data-mode="boss">Boss</button>
+              <button type="button" class="mode-btn" data-mode="comeback">Remontada</button>
+              <button type="button" class="mode-btn" data-mode="team">Équipe</button>
+              <button type="button" class="mode-btn" data-mode="hybrid_streak_speed">Hybride</button>
+              <button type="button" class="mode-btn" data-mode="survival">Survie</button>
+            </div>
+          </div>
+
+          <div id="mode-params-panel" class="mode-params-panel stack">
+            <strong class="param-title">Paramètres du mode</strong>
+            <label id="param-lives-wrap" class="field hidden">
+              <span class="param-slider-label"><span>Vies de départ</span><strong id="param-lives-val">3</strong></span>
+              <input id="param-lives" type="range" min="1" max="10" step="1" value="3" />
+            </label>
+            <label id="param-starting-score-wrap" class="field hidden">
+              <span>Capital de départ (pts)</span>
+              <input id="param-starting-score" type="number" min="0" max="10000" step="100" value="1000" />
+            </label>
+            <label id="param-speed-split-wrap" class="field hidden">
+              <span class="param-slider-label"><span>Répartition Base / Vitesse</span><strong id="param-speed-split-val">50% / 50%</strong></span>
+              <input id="param-speed-split" type="range" min="0" max="100" step="5" value="50" />
+            </label>
+            <label id="param-streak-cap-wrap" class="field hidden">
+              <span class="param-slider-label"><span>Plafond de série</span><strong id="param-streak-cap-val">6</strong></span>
+              <input id="param-streak-cap" type="range" min="1" max="10" step="1" value="6" />
+            </label>
+            <label id="param-boss-mult-wrap" class="field hidden">
+              <span class="param-slider-label"><span>Multiplicateur Boss</span><strong id="param-boss-mult-val">x2</strong></span>
+              <input id="param-boss-mult" type="range" min="1.5" max="5" step="0.5" value="2" />
+            </label>
+          </div>
           <label class="field">
             <span>Thème visuel (cosmétique)</span>
             <select id="theme-select">

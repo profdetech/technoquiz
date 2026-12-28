@@ -10,7 +10,7 @@ const db = getFirestore(app);
 
 const state = {
   user: null, banks: [], loadedBanks: [], pin: null, session: null, players: [],
-  currentAnswers: new Map(), answersQuestionIndex: -1, unsubSession: null, unsubPlayers: null, unsubAnswers: null,
+  currentAnswers: new Map(), answersQuestionIndex: -1, creditedLateJoiners: new Set(), unsubSession: null, unsubPlayers: null, unsubAnswers: null,
   timerInterval: null, autoNextInterval: null, autoNextRemainingSec: 0, autoNextPaused: false, batchAppliedForIndex: -1
 };
 
@@ -28,6 +28,21 @@ const el = {
   poolCountField: document.getElementById("pool-count-field"),
   poolCountInput: document.getElementById("pool-count-input"),
   modeSelect: document.getElementById("mode-select"),
+  modeButtons: document.getElementById("mode-buttons"),
+  paramLivesWrap: document.getElementById("param-lives-wrap"),
+  paramLives: document.getElementById("param-lives"),
+  paramLivesVal: document.getElementById("param-lives-val"),
+  paramStartingScoreWrap: document.getElementById("param-starting-score-wrap"),
+  paramStartingScore: document.getElementById("param-starting-score"),
+  paramSpeedSplitWrap: document.getElementById("param-speed-split-wrap"),
+  paramSpeedSplit: document.getElementById("param-speed-split"),
+  paramSpeedSplitVal: document.getElementById("param-speed-split-val"),
+  paramStreakCapWrap: document.getElementById("param-streak-cap-wrap"),
+  paramStreakCap: document.getElementById("param-streak-cap"),
+  paramStreakCapVal: document.getElementById("param-streak-cap-val"),
+  paramBossMultWrap: document.getElementById("param-boss-mult-wrap"),
+  paramBossMult: document.getElementById("param-boss-mult"),
+  paramBossMultVal: document.getElementById("param-boss-mult-val"),
   themeSelect: document.getElementById("theme-select"),
   teamsField: document.getElementById("teams-field"),
   teamsCountInput: document.getElementById("teams-count-input"),
@@ -103,6 +118,7 @@ function cleanupListeners() {
   state.unsubSession?.(); state.unsubPlayers?.(); state.unsubAnswers?.();
   state.unsubSession = state.unsubPlayers = state.unsubAnswers = null;
   state.answersQuestionIndex = -1;
+  state.creditedLateJoiners.clear();
   clearInterval(state.timerInterval); state.timerInterval = null;
   stopAutoNextTimer();
 }
@@ -174,7 +190,50 @@ function syncStrategyUI() {
   el.poolCountField.classList.toggle("hidden", isQuota);
   document.querySelectorAll(".bank-quota").forEach((inp) => inp.classList.toggle("hidden", !isQuota));
 }
-function syncModeUI() { el.teamsField.classList.toggle("hidden", el.modeSelect.value !== "team"); }
+const MODE_DEFAULTS = {
+  normal: { basePct: 50, showSpeedSplit: true },
+  speed: { basePct: 0, showSpeedSplit: false },
+  sudden_death: { lives: 1, basePct: 70, showLives: true, showSpeedSplit: true },
+  three_lives: { lives: 3, basePct: 70, showLives: true, showSpeedSplit: true },
+  survival: { lives: 3, basePct: 70, showLives: true, showSpeedSplit: true },
+  bet: { startingScore: 1000, showStartingScore: true },
+  combo: { streakCap: 6, showStreakCap: true },
+  precision: {},
+  boss: { basePct: 50, bossMult: 2, showSpeedSplit: true, showBossMult: true },
+  comeback: { basePct: 50, showSpeedSplit: true },
+  team: { basePct: 50, showSpeedSplit: true },
+  hybrid_streak_speed: { basePct: 60, streakCap: 6, showSpeedSplit: true, showStreakCap: true }
+};
+
+function updateParamLabels() {
+  if (el.paramLivesVal && el.paramLives) el.paramLivesVal.textContent = el.paramLives.value;
+  if (el.paramSpeedSplitVal && el.paramSpeedSplit) {
+    const basePct = Number(el.paramSpeedSplit.value);
+    el.paramSpeedSplitVal.textContent = `${basePct}% / ${100 - basePct}%`;
+  }
+  if (el.paramStreakCapVal && el.paramStreakCap) el.paramStreakCapVal.textContent = el.paramStreakCap.value;
+  if (el.paramBossMultVal && el.paramBossMult) el.paramBossMultVal.textContent = `x${el.paramBossMult.value}`;
+}
+
+function syncModeUI() {
+  const mode = el.modeSelect.value;
+  const def = MODE_DEFAULTS[mode] || {};
+  el.teamsField.classList.toggle("hidden", mode !== "team");
+  el.modeButtons?.querySelectorAll(".mode-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.mode === mode);
+  });
+  el.paramLivesWrap?.classList.toggle("hidden", !def.showLives);
+  el.paramStartingScoreWrap?.classList.toggle("hidden", !def.showStartingScore);
+  el.paramSpeedSplitWrap?.classList.toggle("hidden", !def.showSpeedSplit);
+  el.paramStreakCapWrap?.classList.toggle("hidden", !def.showStreakCap);
+  el.paramBossMultWrap?.classList.toggle("hidden", !def.showBossMult);
+  if (def.lives !== undefined && el.paramLives) el.paramLives.value = String(def.lives);
+  if (def.startingScore !== undefined && el.paramStartingScore) el.paramStartingScore.value = String(def.startingScore);
+  if (def.basePct !== undefined && el.paramSpeedSplit) el.paramSpeedSplit.value = String(def.basePct);
+  if (def.streakCap !== undefined && el.paramStreakCap) el.paramStreakCap.value = String(def.streakCap);
+  if (def.bossMult !== undefined && el.paramBossMult) el.paramBossMult.value = String(def.bossMult);
+  updateParamLabels();
+}
 function syncAutoNextUI() { el.autoNextDelayField?.classList.toggle("hidden", !el.optAutoNext?.checked); }
 
 async function createSession() {
@@ -205,6 +264,9 @@ async function createSession() {
 
     const pin = generatePin();
     const gameMode = el.modeSelect.value;
+    const def = MODE_DEFAULTS[gameMode] || {};
+    const livesVal = def.showLives ? Math.max(1, Number(el.paramLives?.value) || def.lives || 3) : 0;
+    const basePct = def.showSpeedSplit ? Number(el.paramSpeedSplit?.value ?? def.basePct ?? 50) : null;
     const modeConfig = {
       allowLateJoin: el.optLateJoin.checked,
       allowPracticeAfterOut: el.optPracticeOut.checked,
@@ -212,11 +274,15 @@ async function createSession() {
       autoNext: Boolean(el.optAutoNext?.checked),
       autoNextDelaySec: Math.max(3, Number(el.autoNextDelayInput?.value) || 10),
       shuffleAnswers: el.optShuffleOptions.checked,
-      startingLives: (gameMode === "three_lives" || gameMode === "survival") ? 3 : gameMode === "sudden_death" ? 1 : 0,
-      lives: (gameMode === "three_lives" || gameMode === "survival") ? 3 : gameMode === "sudden_death" ? 1 : 0,
+      startingLives: livesVal,
+      lives: livesVal,
+      startingScore: def.showStartingScore ? Math.max(0, Number(el.paramStartingScore?.value) || 0) : 0,
+      baseWeight: basePct !== null ? basePct / 100 : undefined,
+      speedWeight: basePct !== null ? (100 - basePct) / 100 : undefined,
+      streakCap: def.showStreakCap ? Math.max(1, Number(el.paramStreakCap?.value) || 6) : 6,
       eliminateOnZeroLives: isSurvivalMode(gameMode),
       teamsCount: gameMode === "team" ? Number(el.teamsCountInput.value) || 2 : 0,
-      bossMultiplier: 2,
+      bossMultiplier: def.showBossMult ? Math.max(1, Number(el.paramBossMult?.value) || 2) : 2,
       graceMs: 250
     };
 
@@ -295,6 +361,17 @@ function attachSessionListeners(pin) {
   });
   state.unsubPlayers = onSnapshot(collection(db, "sessions", pin, "players"), (snap) => {
     state.players = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+    const startingScore = Number(state.session?.modeConfig?.startingScore ?? 0);
+    if (startingScore > 0 && state.session?.status !== "lobby" && state.session?.status !== "finished") {
+      for (const p of state.players) {
+        if ((p.score ?? 0) === 0 && (p.answersCount ?? 0) === 0 && p.lastAnsweredIndex === undefined && !state.creditedLateJoiners.has(p.uid)) {
+          state.creditedLateJoiners.add(p.uid);
+          updateDoc(doc(db, "sessions", pin, "players", p.uid), { score: increment(startingScore) }).catch((err) => {
+            console.error("[Bet/LateJoin]", err?.code || "unknown", err);
+          });
+        }
+      }
+    }
     renderLobbyPlayers();
     renderLeaderboards();
   });
@@ -494,6 +571,20 @@ async function startQuestion(index) {
   if (!state.pin || !state.session) return;
   const question = state.session.selectedQuestions[index];
   if (!question) return;
+  const startingScore = Number(state.session.modeConfig?.startingScore ?? 0);
+  if (index === 0 && startingScore > 0 && state.players.length > 0) {
+    const batch = writeBatch(db);
+    for (const p of state.players) {
+      if ((p.score ?? 0) === 0) {
+        batch.update(doc(db, "sessions", state.pin, "players", p.uid), { score: increment(startingScore) });
+      }
+    }
+    batch.update(doc(db, "sessions", state.pin), {
+      status: "question", currentIndex: index, timerSec: question.timerSec || 20, questionStartedAt: serverTimestamp()
+    });
+    await batch.commit();
+    return;
+  }
   await updateDoc(doc(db, "sessions", state.pin), {
     status: "question", currentIndex: index, timerSec: question.timerSec || 20, questionStartedAt: serverTimestamp()
   });
@@ -629,6 +720,16 @@ document.addEventListener("keydown", (e) => {
 
 el.strategySelect.addEventListener("change", syncStrategyUI);
 el.modeSelect.addEventListener("change", syncModeUI);
+el.modeButtons?.addEventListener("click", (e) => {
+  const btn = e.target.closest(".mode-btn");
+  if (!btn) return;
+  el.modeSelect.value = btn.dataset.mode;
+  syncModeUI();
+});
+[el.paramLives, el.paramSpeedSplit, el.paramStreakCap, el.paramBossMult].forEach((inp) => {
+  inp?.addEventListener("input", updateParamLabels);
+});
+syncModeUI();
 el.themeSelect?.addEventListener("change", () => applyTheme(el.themeSelect.value));
 el.optAutoNext?.addEventListener("change", syncAutoNextUI);
 el.btnPauseAuto?.addEventListener("click", () => {

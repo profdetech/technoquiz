@@ -301,6 +301,40 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .bank-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
 .bank-quota { width: 78px; }
 
+/* Boutons de modes de jeu & paramètres live */
+.mode-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+  gap: 8px;
+}
+.mode-btn {
+  padding: 8px 10px;
+  font-size: 0.86rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+}
+.mode-btn.active {
+  background: var(--primary);
+  color: var(--primary-text);
+  border-color: var(--primary);
+}
+.mode-params-panel {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.param-title { font-size: 0.9rem; color: var(--primary); }
+.param-slider-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
 .lobby-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
 .pin-giant { font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 800; letter-spacing: 0.12em; color: var(--primary); }
 
