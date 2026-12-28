@@ -14,6 +14,13 @@
       "level": "5e",
       "file": "data/binaire-ascii-5e.json",
       "count": 10
+    },
+    {
+      "id": "les-fichiers-5e",
+      "title": "Les fichiers : taille, extensions, logiciels et chemins",
+      "level": "5e",
+      "file": "data/5eme_les_fichiers.json",
+      "count": 40
     }
   ]
 }
