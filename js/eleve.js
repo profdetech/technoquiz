@@ -35,6 +35,7 @@ const el = {
   playPanel: document.getElementById("play-panel"),
   qIndex: document.getElementById("q-index"),
   qTimer: document.getElementById("q-timer"),
+  qTimerFill: document.getElementById("q-timer-fill"),
   qPrompt: document.getElementById("q-prompt"),
   qMediaWrap: document.getElementById("q-media-wrap"),
   qMedia: document.getElementById("q-media"),
@@ -249,11 +250,18 @@ function renderMedia(mediaSrc, session, idx) {
 function armQuestionTimer(session) {
   if (state.questionAcceptingAnswers) return;
   state.questionAcceptingAnswers = true; state.questionStartPerf = performance.now(); el.btnSubmit.disabled = false;
-  const endPerf = state.questionStartPerf + (Number(session.timerSec) || 20) * 1000;
+  const totalMs = (Number(session.timerSec) || 20) * 1000;
+  const endPerf = state.questionStartPerf + totalMs;
   clearInterval(state.timerInterval);
   const tick = () => {
-    const rem = Math.max(0, Math.ceil((endPerf - performance.now()) / 1000));
+    const remMs = Math.max(0, endPerf - performance.now());
+    const rem = Math.ceil(remMs / 1000);
     el.qTimer.textContent = `${rem}s`;
+    if (el.qTimerFill) {
+      const pct = Math.max(0, (remMs / totalMs) * 100);
+      el.qTimerFill.style.width = `${pct}%`;
+      el.qTimerFill.style.background = pct > 50 ? "var(--timer-ok)" : pct > 25 ? "var(--timer-warn)" : "var(--timer-danger)";
+    }
     if (rem === 0) { clearInterval(state.timerInterval); state.questionAcceptingAnswers = false; el.btnSubmit.disabled = true; }
   };
   tick(); state.timerInterval = setInterval(tick, 200);

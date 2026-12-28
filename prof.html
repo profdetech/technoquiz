@@ -137,7 +137,6 @@
           </label>
           <div class="checks">
             <label><input id="opt-shuffle-order" type="checkbox" checked /> Mélanger l'ordre final</label>
-            <label><input id="opt-shuffle-options" type="checkbox" checked /> Mélanger les propositions QCM</label>
             <label><input id="opt-late-join" type="checkbox" checked /> Autoriser les retardataires</label>
             <label><input id="opt-practice-out" type="checkbox" /> Continuer en entraînement après élimination</label>
             <label><input id="opt-auto-reveal" type="checkbox" /> Clôture auto à la fin du timer</label>
@@ -162,8 +161,12 @@
     <section id="test-panel" class="card student-card narrow-center hidden">
       <div class="live-bar">
         <span id="test-q-index" class="badge">Test — Question 1 / 1</span>
+        <span id="test-q-timer" class="timer-badge">0s</span>
         <span id="test-score" class="badge badge-score">0 / 0</span>
         <button id="btn-exit-test" type="button" class="secondary">Quitter le test</button>
+      </div>
+      <div class="timer-track" aria-hidden="true">
+        <div id="test-q-timer-fill" class="timer-fill"></div>
       </div>
       <h2 id="test-q-prompt" class="prompt-student"></h2>
       <div id="test-q-media-wrap" class="media-wrap hidden">
@@ -202,6 +205,9 @@
         </div>
         <div id="q-timer" class="timer-giant">0s</div>
         <div id="q-answers-count" class="badge">0 réponse</div>
+      </div>
+      <div class="timer-track" aria-hidden="true">
+        <div id="q-timer-fill" class="timer-fill"></div>
       </div>
       <h2 id="q-prompt" class="prompt-giant"></h2>
       <div id="q-media-wrap" class="media-wrap hidden">

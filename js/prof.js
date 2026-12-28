@@ -53,7 +53,6 @@ const el = {
   teamsField: document.getElementById("teams-field"),
   teamsCountInput: document.getElementById("teams-count-input"),
   optShuffleOrder: document.getElementById("opt-shuffle-order"),
-  optShuffleOptions: document.getElementById("opt-shuffle-options"),
   optLateJoin: document.getElementById("opt-late-join"),
   optPracticeOut: document.getElementById("opt-practice-out"),
   optAutoReveal: document.getElementById("opt-auto-reveal"),
@@ -64,6 +63,8 @@ const el = {
   btnTestBanks: document.getElementById("btn-test-banks"),
   testPanel: document.getElementById("test-panel"),
   testQIndex: document.getElementById("test-q-index"),
+  testQTimer: document.getElementById("test-q-timer"),
+  testQTimerFill: document.getElementById("test-q-timer-fill"),
   testScore: document.getElementById("test-score"),
   btnExitTest: document.getElementById("btn-exit-test"),
   testQPrompt: document.getElementById("test-q-prompt"),
@@ -86,6 +87,7 @@ const el = {
   qCounter: document.getElementById("q-counter"),
   qBankTag: document.getElementById("q-bank-tag"),
   qTimer: document.getElementById("q-timer"),
+  qTimerFill: document.getElementById("q-timer-fill"),
   qAnswersCount: document.getElementById("q-answers-count"),
   qPrompt: document.getElementById("q-prompt"),
   qMediaWrap: document.getElementById("q-media-wrap"),
@@ -278,7 +280,7 @@ async function createSession() {
       quotasByBank,
       poolCount: Number(el.poolCountInput.value) || 10,
       shuffleFinalOrder: el.optShuffleOrder.checked,
-      shuffleOptions: el.optShuffleOptions.checked
+      shuffleOptions: false
     });
     if (warnings.length > 0) showWarning(warnings.join(" | "));
     if (questions.length === 0) { showError("Aucune question sélectionnée."); return; }
@@ -294,7 +296,6 @@ async function createSession() {
       autoReveal: el.optAutoReveal.checked,
       autoNext: Boolean(el.optAutoNext?.checked),
       autoNextDelaySec: Math.max(3, Number(el.autoNextDelayInput?.value) || 10),
-      shuffleAnswers: el.optShuffleOptions.checked,
       startingLives: livesVal,
       lives: livesVal,
       startingScore: def.showStartingScore ? Math.max(0, Number(el.paramStartingScore?.value) || 0) : 0,
@@ -506,15 +507,21 @@ function startLocalTimer(startedAtTs, timerSec, autoReveal) {
   const startMs = startedAtTs?.toMillis ? startedAtTs.toMillis() : Date.now();
   const durationMs = (Number(timerSec) || 20) * 1000;
   const tick = () => {
-    const remainingSec = Math.max(0, Math.ceil((durationMs - (Date.now() - startMs)) / 1000));
+    const remMs = Math.max(0, durationMs - (Date.now() - startMs));
+    const remainingSec = Math.ceil(remMs / 1000);
     el.qTimer.textContent = `${remainingSec}s`;
+    if (el.qTimerFill) {
+      const pct = Math.max(0, (remMs / durationMs) * 100);
+      el.qTimerFill.style.width = `${pct}%`;
+      el.qTimerFill.style.background = pct > 50 ? "var(--timer-ok)" : pct > 25 ? "var(--timer-warn)" : "var(--timer-danger)";
+    }
     if (remainingSec === 0) {
       clearInterval(state.timerInterval);
       if (autoReveal && state.pin && state.session?.status === "question") triggerReveal();
     }
   };
   tick();
-  state.timerInterval = setInterval(tick, 250);
+  state.timerInterval = setInterval(tick, 200);
 }
 
 // Les réponses « matching » sont stockées côté élève sous forme plate
@@ -797,7 +804,35 @@ function resetToSetup() {
 }
 
 // Mode test local (sans écriture Firestore) reprenant l'interface élève
-const testState = { questions: [], index: 0, correctCount: 0, startedPerf: 0 };
+const testState = { questions: [], index: 0, correctCount: 0, startedPerf: 0, timerInterval: null };
+
+function stopTestTimer() {
+  clearInterval(testState.timerInterval);
+  testState.timerInterval = null;
+}
+
+function startTestTimer(timerSec) {
+  stopTestTimer();
+  const durationMs = (Number(timerSec) || 20) * 1000;
+  const endPerf = performance.now() + durationMs;
+  if (el.btnTestSubmit) el.btnTestSubmit.disabled = false;
+  const tick = () => {
+    const remMs = Math.max(0, endPerf - performance.now());
+    const rem = Math.ceil(remMs / 1000);
+    if (el.testQTimer) el.testQTimer.textContent = `${rem}s`;
+    if (el.testQTimerFill) {
+      const pct = Math.max(0, (remMs / durationMs) * 100);
+      el.testQTimerFill.style.width = `${pct}%`;
+      el.testQTimerFill.style.background = pct > 50 ? "var(--timer-ok)" : pct > 25 ? "var(--timer-warn)" : "var(--timer-danger)";
+    }
+    if (rem === 0) {
+      stopTestTimer();
+      if (el.btnTestSubmit) el.btnTestSubmit.disabled = true;
+    }
+  };
+  tick();
+  testState.timerInterval = setInterval(tick, 200);
+}
 
 function shuffleTestIndices(length) {
   const arr = Array.from({ length }, (_, i) => i);
@@ -897,6 +932,7 @@ function renderTestQuestion() {
   el.testRevealPanel.classList.add("hidden");
   el.btnTestNext.textContent = testState.index >= testState.questions.length - 1 ? "Terminer le test" : "Question suivante →";
   testState.startedPerf = performance.now();
+  startTestTimer(q.timerSec || 20);
 }
 
 async function startBankTest() {
@@ -916,7 +952,7 @@ async function startBankTest() {
       quotasByBank,
       poolCount: Number(el.poolCountInput.value) || 10,
       shuffleFinalOrder: el.optShuffleOrder.checked,
-      shuffleOptions: el.optShuffleOptions.checked
+      shuffleOptions: false
     });
     if (questions.length === 0) { showError("Aucune question sélectionnée."); return; }
     testState.questions = questions;
@@ -933,9 +969,13 @@ async function startBankTest() {
 }
 
 el.btnTestBanks?.addEventListener("click", startBankTest);
-el.btnExitTest?.addEventListener("click", resetToSetup);
+el.btnExitTest?.addEventListener("click", () => {
+  stopTestTimer();
+  resetToSetup();
+});
 el.testAnswerForm?.addEventListener("submit", (e) => {
   e.preventDefault();
+  stopTestTimer();
   const q = testState.questions[testState.index];
   if (!q) return;
   const val = collectTestAnswer(q);
