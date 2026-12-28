@@ -12,6 +12,10 @@
   --danger: #ef4444;
   --info: #0ea5e9;
   --radius: 12px;
+  --qcm-a: #2563eb;
+  --qcm-b: #d97706;
+  --qcm-c: #059669;
+  --qcm-d: #e11d48;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -366,6 +370,48 @@ button:active:not(:disabled), .btn:active { transform: translateY(0); }
   background: rgba(56, 189, 248, 0.16);
   border-color: var(--primary);
   box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+}
+
+.choice-card.opt-a,
+.choice-card.opt-b,
+.choice-card.opt-c,
+.choice-card.opt-d,
+.choice-card.opt-true,
+.choice-card.opt-false {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
+  font-weight: 700;
+}
+
+.choice-card.opt-a { background: var(--qcm-a); }
+.choice-card.opt-b { background: var(--qcm-b); }
+.choice-card.opt-c { background: var(--qcm-c); }
+.choice-card.opt-d { background: var(--qcm-d); }
+.choice-card.opt-true { background: #059669; }
+.choice-card.opt-false { background: #e11d48; }
+
+.choice-card.opt-a:has(input:checked),
+.choice-card.opt-b:has(input:checked),
+.choice-card.opt-c:has(input:checked),
+.choice-card.opt-d:has(input:checked),
+.choice-card.opt-true:has(input:checked),
+.choice-card.opt-false:has(input:checked) {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+  border-color: #ffffff;
+}
+
+.choice-shape {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
 }
 
 .reveal-delta { font-size: 1.15rem; font-weight: 700; color: var(--primary); margin: 4px 0 10px; }

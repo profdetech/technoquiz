@@ -261,9 +261,23 @@ function armQuestionTimer(session) {
 
 function buildQuestionControls(q) {
   el.qControls.innerHTML = "";
-  if (q.type === "qcm_single") (q.options || []).forEach((opt, i) => { el.qControls.innerHTML += `<label class="choice-card"><input type="radio" name="qcm_single" value="${i}" required /> <span>${escapeHtml(opt)}</span></label>`; });
-  else if (q.type === "qcm_multi") (q.options || []).forEach((opt, i) => { el.qControls.innerHTML += `<label class="choice-card"><input type="checkbox" name="qcm_multi" value="${i}" /> <span>${escapeHtml(opt)}</span></label>`; });
-  else if (q.type === "true_false") el.qControls.innerHTML = `<label class="choice-card"><input type="radio" name="true_false" value="true" required /> <span>Vrai</span></label><label class="choice-card"><input type="radio" name="true_false" value="false" required /> <span>Faux</span></label>`;
+  const shapes = ["▲", "◆", "●", "■"];
+  const optClasses = ["opt-a", "opt-b", "opt-c", "opt-d"];
+  if (q.type === "qcm_single") {
+    (q.options || []).forEach((opt, i) => {
+      const cls = optClasses[i % optClasses.length];
+      const sym = shapes[i % shapes.length];
+      el.qControls.innerHTML += `<label class="choice-card ${cls}"><input type="radio" name="qcm_single" value="${i}" required /><span class="choice-shape" aria-hidden="true">${sym}</span><span>${escapeHtml(opt)}</span></label>`;
+    });
+  } else if (q.type === "qcm_multi") {
+    (q.options || []).forEach((opt, i) => {
+      const cls = optClasses[i % optClasses.length];
+      const sym = shapes[i % shapes.length];
+      el.qControls.innerHTML += `<label class="choice-card ${cls}"><input type="checkbox" name="qcm_multi" value="${i}" /><span class="choice-shape" aria-hidden="true">${sym}</span><span>${escapeHtml(opt)}</span></label>`;
+    });
+  } else if (q.type === "true_false") {
+    el.qControls.innerHTML = `<label class="choice-card opt-true"><input type="radio" name="true_false" value="true" required /><span class="choice-shape" aria-hidden="true">✓</span><span>Vrai</span></label><label class="choice-card opt-false"><input type="radio" name="true_false" value="false" required /><span class="choice-shape" aria-hidden="true">✗</span><span>Faux</span></label>`;
+  }
   else if (q.type === "short_text" || q.type === "fill_blank") el.qControls.innerHTML = `<input id="text-answer" type="text" placeholder="Votre réponse…" autocomplete="off" required />`;
   else if (q.type === "numeric") el.qControls.innerHTML = `<input id="num-answer" type="number" step="any" placeholder="Valeur numérique" required />`;
   else if (q.type === "ordering") (q.items || []).forEach((txt, i) => {
