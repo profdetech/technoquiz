@@ -334,6 +334,20 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   align-items: center;
   width: 100%;
 }
+.mode-fixed-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.fixed-pill {
+  font-size: 0.8rem;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
 
 .lobby-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
 .pin-giant { font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 800; letter-spacing: 0.12em; color: var(--primary); }

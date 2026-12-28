@@ -43,6 +43,7 @@ const el = {
   paramBossMultWrap: document.getElementById("param-boss-mult-wrap"),
   paramBossMult: document.getElementById("param-boss-mult"),
   paramBossMultVal: document.getElementById("param-boss-mult-val"),
+  modeFixedInfo: document.getElementById("mode-fixed-info"),
   themeSelect: document.getElementById("theme-select"),
   teamsField: document.getElementById("teams-field"),
   teamsCountInput: document.getElementById("teams-count-input"),
@@ -191,18 +192,18 @@ function syncStrategyUI() {
   document.querySelectorAll(".bank-quota").forEach((inp) => inp.classList.toggle("hidden", !isQuota));
 }
 const MODE_DEFAULTS = {
-  normal: { basePct: 50, showSpeedSplit: true },
-  speed: { basePct: 0, showSpeedSplit: false },
-  sudden_death: { lives: 1, basePct: 70, showLives: true, showSpeedSplit: true },
-  three_lives: { lives: 3, basePct: 70, showLives: true, showSpeedSplit: true },
-  survival: { lives: 3, basePct: 70, showLives: true, showSpeedSplit: true },
-  bet: { startingScore: 1000, showStartingScore: true },
-  combo: { streakCap: 6, showStreakCap: true },
-  precision: {},
-  boss: { basePct: 50, bossMult: 2, showSpeedSplit: true, showBossMult: true },
-  comeback: { basePct: 50, showSpeedSplit: true },
-  team: { basePct: 50, showSpeedSplit: true },
-  hybrid_streak_speed: { basePct: 60, streakCap: 6, showSpeedSplit: true, showStreakCap: true }
+  normal: { basePct: 50, showSpeedSplit: true, fixed: ["Mauvaise réponse : 0 pt", "Pas d'élimination"] },
+  speed: { basePct: 0, showSpeedSplit: false, fixed: ["Répartition fixe : 0% Base / 100% Vitesse", "Mauvaise réponse : 0 pt"] },
+  sudden_death: { lives: 1, basePct: 70, showLives: true, showSpeedSplit: true, fixed: ["Élimination immédiate dès 0 vie", "Mauvaise réponse ou non-réponse : fin de partie pour l'élève"] },
+  three_lives: { lives: 3, basePct: 70, showLives: true, showSpeedSplit: true, fixed: ["-1 vie par erreur ou non-réponse", "Éliminé à 0 vie (reste classé derrière les survivants)"] },
+  survival: { lives: 3, basePct: 70, showLives: true, showSpeedSplit: true, fixed: ["-1 vie par erreur ou non-réponse", "Éliminé à 0 vie : ne gagne plus de points (entraînement possible selon option ci-dessous)"] },
+  bet: { startingScore: 1000, showStartingScore: true, fixed: ["Bonne réponse : +mise", "Mauvaise réponse : -mise (plancher à 0 pt)", "Retardataires crédités automatiquement"] },
+  combo: { streakCap: 6, showStreakCap: true, fixed: ["Bonus série : +15% par bonne réponse consécutive", "Mauvaise réponse : série remise à 0", "Aucun bonus vitesse"] },
+  precision: { fixed: ["Zéro bonus vitesse", "Points partiels autorisés (ex. QCM multi)", "Pas d'élimination"] },
+  boss: { basePct: 50, bossMult: 2, showSpeedSplit: true, showBossMult: true, fixed: ["Question Boss : dernière question du quiz", "Mauvaise réponse : 0 pt"] },
+  comeback: { basePct: 50, showSpeedSplit: true, fixed: ["Bonus ×1,25 si score = 0 avant la question", "Mauvaise réponse : 0 pt"] },
+  team: { basePct: 50, showSpeedSplit: true, fixed: ["Classement équipes calculé à la moyenne", "Affiché à chaque question et sur le podium final"] },
+  hybrid_streak_speed: { basePct: 60, streakCap: 6, showSpeedSplit: true, showStreakCap: true, fixed: ["Combine vitesse + série (+15% par bonne réponse consécutive)", "Mauvaise réponse : série remise à 0"] }
 };
 
 function updateParamLabels() {
@@ -232,6 +233,12 @@ function syncModeUI() {
   if (def.basePct !== undefined && el.paramSpeedSplit) el.paramSpeedSplit.value = String(def.basePct);
   if (def.streakCap !== undefined && el.paramStreakCap) el.paramStreakCap.value = String(def.streakCap);
   if (def.bossMult !== undefined && el.paramBossMult) el.paramBossMult.value = String(def.bossMult);
+  if (el.modeFixedInfo) {
+    const items = def.fixed || [];
+    el.modeFixedInfo.innerHTML = items.length
+      ? items.map((txt) => `<span class="fixed-pill">🔒 ${escapeHtml(txt)}</span>`).join("")
+      : "";
+  }
   updateParamLabels();
 }
 function syncAutoNextUI() { el.autoNextDelayField?.classList.toggle("hidden", !el.optAutoNext?.checked); }
