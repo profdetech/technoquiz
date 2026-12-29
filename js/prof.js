@@ -211,10 +211,27 @@ function syncStrategyUI() {
   const strat = el.strategySelect.value;
   const isQuota = strat === "quota";
   const isManual = strat === "manual";
-  el.poolCountField.classList.toggle("hidden", isQuota || isManual);
+  const isFull = strat === "full";
+  el.poolCountField.classList.toggle("hidden", isQuota || isManual || isFull);
   el.manualPickerField?.classList.toggle("hidden", !isManual);
   document.querySelectorAll(".bank-quota").forEach((inp) => inp.classList.toggle("hidden", !isQuota));
   if (isManual) loadManualQuestions();
+}
+
+function getFullBankQuestions(loaded) {
+  let list = [];
+  for (const bank of loaded) {
+    for (const q of bank.questions || []) {
+      list.push({ ...q, sourceBankId: bank.id, sourceBankTitle: bank.title || bank.id });
+    }
+  }
+  if (el.optShuffleOrder.checked) {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+  }
+  return list;
 }
 
 let manualQuestionsCache = [];
@@ -357,6 +374,8 @@ async function createSession() {
     let warnings = [];
     if (el.strategySelect.value === "manual") {
       questions = getSelectedManualQuestions();
+    } else if (el.strategySelect.value === "full") {
+      questions = getFullBankQuestions(loaded);
     } else {
       const snap = buildSessionSnapshot(loaded, {
         strategy: el.strategySelect.value,
@@ -1125,6 +1144,8 @@ async function startBankTest() {
     let questions = [];
     if (el.strategySelect.value === "manual") {
       questions = getSelectedManualQuestions();
+    } else if (el.strategySelect.value === "full") {
+      questions = getFullBankQuestions(loaded);
     } else {
       const snap = buildSessionSnapshot(loaded, {
         strategy: el.strategySelect.value,
