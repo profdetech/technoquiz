@@ -65,7 +65,15 @@ const el = {
   testQIndex: document.getElementById("test-q-index"),
   testQTimer: document.getElementById("test-q-timer"),
   testQTimerFill: document.getElementById("test-q-timer-fill"),
+  testModeBadge: document.getElementById("test-mode-badge"),
   testScore: document.getElementById("test-score"),
+  testLives: document.getElementById("test-lives"),
+  testStreak: document.getElementById("test-streak"),
+  testPool: document.getElementById("test-pool"),
+  testCorrectCount: document.getElementById("test-correct-count"),
+  testBetWrap: document.getElementById("test-bet-wrap"),
+  testBetMax: document.getElementById("test-bet-max"),
+  testBetInput: document.getElementById("test-bet-input"),
   btnExitTest: document.getElementById("btn-exit-test"),
   testQPrompt: document.getElementById("test-q-prompt"),
   testQMediaWrap: document.getElementById("test-q-media-wrap"),
@@ -803,8 +811,73 @@ function resetToSetup() {
   showWarning("");
 }
 
-// Mode test local (sans écriture Firestore) reprenant l'interface élève
-const testState = { questions: [], index: 0, correctCount: 0, startedPerf: 0, timerInterval: null };
+// Mode test local (sans écriture Firestore) reprenant l'interface élève et le mode de jeu sélectionné
+const testState = {
+  questions: [], index: 0, correctCount: 0, startedPerf: 0, timerInterval: null,
+  mode: "normal", modeConfig: {}, player: null
+};
+
+function buildCurrentModeConfig(gameMode) {
+  const def = MODE_DEFAULTS[gameMode] || {};
+  const livesVal = def.showLives ? Math.max(1, Number(el.paramLives?.value) || def.lives || 3) : 0;
+  const basePct = def.showSpeedSplit ? Number(el.paramSpeedSplit?.value ?? def.basePct ?? 50) : null;
+  return {
+    allowLateJoin: el.optLateJoin.checked,
+    allowPracticeAfterOut: el.optPracticeOut.checked,
+    autoReveal: el.optAutoReveal.checked,
+    autoNext: Boolean(el.optAutoNext?.checked),
+    autoNextDelaySec: Math.max(3, Number(el.autoNextDelayInput?.value) || 10),
+    startingLives: livesVal,
+    lives: livesVal,
+    startingScore: def.showStartingScore ? Math.max(0, Number(el.paramStartingScore?.value) || 0) : 0,
+    globalPool: def.showGlobalPool ? Math.max(0, Number(el.paramGlobalPool?.value) || 20000) : 0,
+    timerReductionPct: def.showTimerReduction ? Math.max(0, Math.min(80, Number(el.paramTimerReduction?.value) || 40)) : 0,
+    baseWeight: basePct !== null ? basePct / 100 : undefined,
+    speedWeight: basePct !== null ? (100 - basePct) / 100 : undefined,
+    streakCap: def.showStreakCap ? Math.max(1, Number(el.paramStreakCap?.value) || 6) : 6,
+    eliminateOnZeroLives: isSurvivalMode(gameMode),
+    teamsCount: gameMode === "team" ? Number(el.teamsCountInput.value) || 2 : 0,
+    bossMultiplier: def.showBossMult ? Math.max(1, Number(el.paramBossMult?.value) || 2) : 2,
+    graceMs: 250
+  };
+}
+
+function renderTestHud(question) {
+  const p = testState.player;
+  const mode = testState.mode;
+  if (el.testModeBadge) el.testModeBadge.textContent = `Mode : ${mode}`;
+  if (el.testScore) el.testScore.textContent = `${p?.score ?? 0} pts`;
+  if (el.testCorrectCount) el.testCorrectCount.textContent = `${testState.correctCount} / ${testState.index}`;
+
+  if (el.testLives) {
+    if (isSurvivalMode(mode)) {
+      el.testLives.textContent = p?.eliminated ? "Éliminé" : `♥ ${Number(p?.lives ?? 0)}`;
+      el.testLives.classList.remove("hidden");
+    } else {
+      el.testLives.classList.add("hidden");
+    }
+  }
+  if (el.testStreak) {
+    const st = Number(p?.streak ?? 0);
+    if (mode === "combo" || mode === "hybrid_streak_speed" || st > 0) {
+      el.testStreak.textContent = `🔥 Série ${st}`;
+      el.testStreak.classList.remove("hidden");
+    } else {
+      el.testStreak.classList.add("hidden");
+    }
+  }
+  if (el.testPool) {
+    if (mode === "question_pool") {
+      el.testPool.textContent = `💰 Cagnotte : ${Number(question?.points ?? 1000)} pts`;
+      el.testPool.classList.remove("hidden");
+    } else if (mode === "session_pool") {
+      el.testPool.textContent = `💰 Cagnotte : ${Number(testState.modeConfig.globalPool ?? 20000)} pts`;
+      el.testPool.classList.remove("hidden");
+    } else {
+      el.testPool.classList.add("hidden");
+    }
+  }
+}
 
 function stopTestTimer() {
   clearInterval(testState.timerInterval);
@@ -923,16 +996,31 @@ function renderTestQuestion() {
   const q = testState.questions[testState.index];
   if (!q) { resetToSetup(); return; }
   el.testQIndex.textContent = `Test — Question ${testState.index + 1} / ${testState.questions.length}`;
-  el.testScore.textContent = `${testState.correctCount} / ${testState.index}`;
+  renderTestHud(q);
   el.testQPrompt.textContent = q.prompt;
   if (q.media) { el.testQMedia.src = q.media; el.testQMediaWrap.classList.remove("hidden"); }
   else { el.testQMediaWrap.classList.add("hidden"); }
+  if (el.testBetWrap) {
+    if (testState.mode === "bet") {
+      const maxBet = Math.max(0, Number(testState.player?.score ?? 0));
+      el.testBetWrap.classList.remove("hidden");
+      if (el.testBetMax) el.testBetMax.textContent = String(maxBet);
+      if (el.testBetInput) { el.testBetInput.max = String(maxBet); el.testBetInput.value = "0"; }
+    } else {
+      el.testBetWrap.classList.add("hidden");
+    }
+  }
   buildTestControls(q);
   el.testAnswerForm.classList.remove("hidden");
   el.testRevealPanel.classList.add("hidden");
   el.btnTestNext.textContent = testState.index >= testState.questions.length - 1 ? "Terminer le test" : "Question suivante →";
   testState.startedPerf = performance.now();
-  startTestTimer(q.timerSec || 20);
+  const baseTimerSec = Number(q.timerSec || 20);
+  const reductionPct = Number(testState.modeConfig.timerReductionPct || 0);
+  const effectiveTimer = testState.mode === "sprint_blitz" && reductionPct > 0
+    ? Math.max(5, Math.round(baseTimerSec * (1 - reductionPct / 100)))
+    : baseTimerSec;
+  startTestTimer(effectiveTimer);
 }
 
 async function startBankTest() {
@@ -955,9 +1043,23 @@ async function startBankTest() {
       shuffleOptions: false
     });
     if (questions.length === 0) { showError("Aucune question sélectionnée."); return; }
+    const gameMode = el.modeSelect.value;
+    const modeConfig = buildCurrentModeConfig(gameMode);
+    testState.mode = gameMode;
+    testState.modeConfig = modeConfig;
     testState.questions = questions;
     testState.index = 0;
     testState.correctCount = 0;
+    testState.player = {
+      uid: "test-player",
+      score: Number(modeConfig.startingScore || 0),
+      lives: Number(modeConfig.startingLives || 0),
+      streak: 0,
+      eliminated: false,
+      answersCount: 0,
+      avgResponseMs: 0,
+      totalElapsedMs: 0
+    };
     el.setupPanel.classList.add("hidden");
     el.testPanel.classList.remove("hidden");
     renderTestQuestion();
@@ -979,11 +1081,41 @@ el.testAnswerForm?.addEventListener("submit", (e) => {
   const q = testState.questions[testState.index];
   if (!q) return;
   const val = collectTestAnswer(q);
-  const res = evaluateQuestion(q, val);
-  const elapsedSec = ((performance.now() - testState.startedPerf) / 1000).toFixed(2).replace(".", ",");
-  if (res.isCorrect) testState.correctCount += 1;
-  el.testScore.textContent = `${testState.correctCount} / ${testState.index + 1}`;
-  el.testRevealVerdict.textContent = res.isCorrect ? "✅ Bonne réponse !" : "❌ Réponse incorrecte";
+  const elapsedMs = Math.max(0, Math.round(performance.now() - testState.startedPerf));
+  const elapsedSec = (elapsedMs / 1000).toFixed(2).replace(".", ",");
+  const betAmount = testState.mode === "bet"
+    ? Math.max(0, Math.min(Number(testState.player?.score ?? 0), Number(el.testBetInput?.value || 0)))
+    : 0;
+  const cfg = { ...testState.modeConfig, questionIndex: testState.index, totalQuestions: testState.questions.length };
+  let evalUpdate = computeScoreUpdate({
+    mode: testState.mode,
+    question: q,
+    answer: { value: val, clientElapsedMs: elapsedMs, betAmount },
+    player: testState.player,
+    modeConfig: cfg
+  });
+  [evalUpdate] = applyPoolDistribution([evalUpdate], {
+    mode: testState.mode,
+    question: q,
+    questions: testState.questions,
+    modeConfig: cfg
+  });
+  testState.player = {
+    ...testState.player,
+    score: evalUpdate.score,
+    lives: evalUpdate.lives,
+    streak: evalUpdate.streak,
+    eliminated: evalUpdate.eliminated,
+    answersCount: evalUpdate.answersCount,
+    avgResponseMs: evalUpdate.avgResponseMs,
+    totalElapsedMs: evalUpdate.totalElapsedMs
+  };
+  if (evalUpdate.isCorrect) testState.correctCount += 1;
+  renderTestHud(q);
+  if (el.testCorrectCount) el.testCorrectCount.textContent = `${testState.correctCount} / ${testState.index + 1}`;
+  const delta = Number(evalUpdate.pointsEarned ?? 0);
+  const deltaStr = delta >= 0 ? `+${delta}` : String(delta);
+  el.testRevealVerdict.textContent = evalUpdate.isCorrect ? `✅ Bonne réponse ! (${deltaStr} pts)` : `❌ Réponse incorrecte (${deltaStr} pts)`;
   el.testRevealTime.textContent = `⏱ Temps de réponse : ${elapsedSec} s`;
   el.testRevealAnswer.textContent = formatCorrection(q);
   el.testRevealExplanation.textContent = q.explanation || "";
@@ -992,7 +1124,7 @@ el.testAnswerForm?.addEventListener("submit", (e) => {
 });
 el.btnTestNext?.addEventListener("click", () => {
   if (testState.index >= testState.questions.length - 1) {
-    showWarning(`Test terminé : ${testState.correctCount} / ${testState.questions.length} bonnes réponses.`);
+    showWarning(`Test terminé (${testState.mode}) : ${testState.player?.score ?? 0} pts • ${testState.correctCount} / ${testState.questions.length} bonnes réponses.`);
     resetToSetup();
     return;
   }

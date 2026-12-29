@@ -162,8 +162,15 @@
       <div class="live-bar">
         <span id="test-q-index" class="badge">Test — Question 1 / 1</span>
         <span id="test-q-timer" class="timer-badge">0s</span>
-        <span id="test-score" class="badge badge-score">0 / 0</span>
         <button id="btn-exit-test" type="button" class="secondary">Quitter le test</button>
+      </div>
+      <div class="controls-row" style="margin-bottom: 12px;">
+        <span id="test-mode-badge" class="badge">Mode : normal</span>
+        <span id="test-score" class="badge badge-score">0 pts</span>
+        <span id="test-lives" class="badge badge-lives hidden"></span>
+        <span id="test-streak" class="badge badge-rank hidden"></span>
+        <span id="test-pool" class="badge badge-pseudo hidden"></span>
+        <span id="test-correct-count" class="badge">0 / 0</span>
       </div>
       <div class="timer-track" aria-hidden="true">
         <div id="test-q-timer-fill" class="timer-fill"></div>
@@ -173,6 +180,10 @@
         <img id="test-q-media" alt="Illustration de la question" />
       </div>
       <form id="test-answer-form" class="stack">
+        <label id="test-bet-wrap" class="field hidden">
+          <span>🪙 Mise (mode Pari, max <span id="test-bet-max">0</span> pts)</span>
+          <input id="test-bet-input" class="input-big" type="number" min="0" value="0" />
+        </label>
         <div id="test-q-controls" class="stack"></div>
         <button id="btn-test-submit" type="submit" class="primary large">Valider ma réponse ✓</button>
       </form>
