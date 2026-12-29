@@ -14,6 +14,7 @@
       <span id="status-badge" class="badge">Préparation</span>
     </div>
     <div class="topbar-actions">
+      <button id="btn-history" type="button" class="secondary">📜 Anciennes sessions</button>
       <button id="btn-end-podium" type="button" class="warning hidden">Fin du quiz - Podium</button>
       <button id="btn-stop-quiz" type="button" class="secondary hidden">Arrêter le quiz</button>
       <button id="btn-fullscreen" type="button">Plein écran (F)</button>
@@ -24,6 +25,20 @@
   <main id="prof-app" class="container">
     <p id="prof-error" class="alert error hidden"></p>
     <p id="prof-warning" class="alert warning hidden"></p>
+
+    <section id="history-panel" class="card hidden">
+      <div class="lobby-header">
+        <div>
+          <h1 style="margin:0;">📜 Anciennes sessions</h1>
+          <p class="muted" style="margin:4px 0 0;">Reprendre, exporter en CSV ou supprimer vos sessions passées.</p>
+        </div>
+        <div class="controls-row">
+          <button id="btn-history-refresh" type="button" class="secondary">↻ Actualiser</button>
+          <button id="btn-history-close" type="button" class="primary">Retour</button>
+        </div>
+      </div>
+      <div id="history-list" class="stack"></div>
+    </section>
 
     <section id="setup-panel" class="card">
       <h1>Préparer une session</h1>

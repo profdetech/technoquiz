@@ -1,5 +1,5 @@
 import {
-  getFirestore, doc, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, writeBatch, serverTimestamp, increment
+  getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, writeBatch, serverTimestamp, increment
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { app } from "./firebase-config.js";
 import { watchAuth, logout, getAuthErrorMessage } from "./auth.js";
@@ -128,6 +128,11 @@ const el = {
   btnNewSession: document.getElementById("btn-new-session"),
   btnEndPodium: document.getElementById("btn-end-podium"),
   btnStopQuiz: document.getElementById("btn-stop-quiz"),
+  btnHistory: document.getElementById("btn-history"),
+  historyPanel: document.getElementById("history-panel"),
+  historyList: document.getElementById("history-list"),
+  btnHistoryRefresh: document.getElementById("btn-history-refresh"),
+  btnHistoryClose: document.getElementById("btn-history-close"),
   btnFullscreen: document.getElementById("btn-fullscreen"),
   btnLogout: document.getElementById("btn-logout")
 };
@@ -275,7 +280,7 @@ async function initCatalog() {
         row.className = "bank-row";
         row.dataset.search = `${bank.title} ${bank.level || ""} ${bank.id}`.toLowerCase();
         row.innerHTML = `
-          <label for="${quotaId}"><input type="checkbox" class="bank-check" data-bank-id="${escapeHtml(bank.id)}" data-level="${escapeHtml(level)}" checked /> <strong>${safeTitle}</strong> <span class="muted">(${Number(bank.count) || 0} q.)</span></label>
+          <label for="${quotaId}"><input type="checkbox" class="bank-check" data-bank-id="${escapeHtml(bank.id)}" data-level="${escapeHtml(level)}" /> <strong>${safeTitle}</strong> <span class="muted">(${Number(bank.count) || 0} q.)</span></label>
           <input id="${quotaId}" name="${quotaId}" type="number" class="bank-quota hidden" data-bank-id="${escapeHtml(bank.id)}" min="0" max="50" value="5" aria-label="Quota pour ${safeTitle}" />
         `;
         row.querySelector(".bank-check").addEventListener("change", updateBanksSummary);
@@ -681,7 +686,7 @@ function renderSessionState(pin, session) {
   el.pinBadge.textContent = `PIN : ${pin}`;
   el.pinBadge.classList.remove("hidden");
   el.statusBadge.textContent = session.status;
-  [el.setupPanel, el.lobbyPanel, el.livePanel, el.finishPanel].forEach((p) => p.classList.add("hidden"));
+  [el.setupPanel, el.lobbyPanel, el.livePanel, el.finishPanel, el.historyPanel].forEach((p) => p?.classList.add("hidden"));
 
   const qs = getSessionQuestions();
   const total = qs.length || Number(session.questionsCount || 0);
@@ -1063,10 +1068,168 @@ function resetToSetup() {
   el.statusBadge.textContent = "Préparation";
   el.btnEndPodium?.classList.add("hidden");
   el.btnStopQuiz?.classList.add("hidden");
-  [el.lobbyPanel, el.livePanel, el.finishPanel, el.testPanel].forEach((p) => p?.classList.add("hidden"));
+  [el.lobbyPanel, el.livePanel, el.finishPanel, el.testPanel, el.historyPanel].forEach((p) => p?.classList.add("hidden"));
   el.setupPanel.classList.remove("hidden");
   showWarning("");
 }
+
+// =========================================================================
+// GESTION DES ANCIENNES SESSIONS (lister, ouvrir, exporter CSV, supprimer)
+// =========================================================================
+async function loadSessionsHistory() {
+  if (!state.user || !el.historyList) return;
+  el.historyList.innerHTML = `<p class="muted">Chargement des sessions…</p>`;
+  try {
+    const q = query(collection(db, "sessions"), where("ownerUid", "==", state.user.uid));
+    const snap = await getDocs(q);
+    const items = snap.docs
+      .map((d) => ({ pin: d.id, ...d.data() }))
+      .sort((a, b) => {
+        const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+        const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+        return tb - ta;
+      });
+
+    if (items.length === 0) {
+      el.historyList.innerHTML = `<p class="muted">Aucune session trouvée.</p>`;
+      return;
+    }
+
+    el.historyList.innerHTML = "";
+    for (const s of items) {
+      const dateStr = s.createdAt?.toDate ? s.createdAt.toDate().toLocaleString("fr-FR") : "Date inconnue";
+      const qCount = s.questionsCount ?? (Array.isArray(s.selectedQuestions) ? s.selectedQuestions.length : "—");
+      const row = document.createElement("div");
+      row.className = "bank-row";
+      row.style.flexWrap = "wrap";
+      row.innerHTML = `
+        <div>
+          <strong>PIN ${escapeHtml(s.pin)}</strong>
+          <span class="badge">${escapeHtml(s.status || "—")}</span>
+          <span class="badge">${escapeHtml(s.gameMode || "normal")}</span>
+          <span class="muted" style="margin-left:6px;">${qCount} q. • ${escapeHtml(dateStr)}</span>
+        </div>
+        <div class="group-actions">
+          <button type="button" class="primary btn-xs btn-hist-open">Ouvrir</button>
+          <button type="button" class="secondary btn-xs btn-hist-csv">Exporter CSV</button>
+          <button type="button" class="kick-btn btn-xs btn-hist-del">Supprimer</button>
+        </div>
+      `;
+      row.querySelector(".btn-hist-open").addEventListener("click", () => openPastSession(s.pin));
+      row.querySelector(".btn-hist-csv").addEventListener("click", () => exportSessionCsv(s.pin));
+      row.querySelector(".btn-hist-del").addEventListener("click", () => deleteSessionCompletely(s.pin, row));
+      el.historyList.appendChild(row);
+    }
+  } catch (err) {
+    console.error("[History/Load]", err?.code || "unknown", err);
+    el.historyList.innerHTML = `<p class="muted">Erreur de chargement (${escapeHtml(err?.code || err.message)}).</p>`;
+  }
+}
+
+async function openPastSession(pin) {
+  clearError();
+  try {
+    const quizSnap = await getDoc(doc(db, "sessions", pin, "meta", "quiz"));
+    state.selectedQuestions = quizSnap.exists() ? (quizSnap.data().selectedQuestions || []) : [];
+    const boardSnap = await getDoc(doc(db, "sessions", pin, "meta", "board"));
+    if (boardSnap.exists()) {
+      const boardPlayers = boardSnap.data().players || [];
+      state.players = boardPlayers;
+    }
+    state.pin = pin;
+    state.batchAppliedForIndex = -1;
+    el.historyPanel?.classList.add("hidden");
+    attachSessionListeners(pin);
+  } catch (err) {
+    console.error("[History/Open]", err?.code || "unknown", err);
+    showError(`Impossible d'ouvrir la session ${pin} (${err?.code || "erreur"}).`);
+  }
+}
+
+async function exportSessionCsv(pin) {
+  clearError();
+  try {
+    const [playersSnap, boardSnap] = await Promise.all([
+      getDocs(collection(db, "sessions", pin, "players")),
+      getDoc(doc(db, "sessions", pin, "meta", "board"))
+    ]);
+    const emailByUid = new Map();
+    const rawPlayers = playersSnap.docs.map((d) => {
+      const data = d.data();
+      emailByUid.set(d.id, data.email || "");
+      return { uid: d.id, ...data };
+    });
+    const boardPlayers = boardSnap.exists() ? (boardSnap.data().players || []) : [];
+    const source = boardPlayers.length > 0 ? boardPlayers : rawPlayers;
+    const ranked = computeLeaderboard(source);
+
+    const header = ["Rang", "Pseudo", "Email", "Equipe", "Score", "Vies", "Elimine", "Reponses"];
+    const lines = [header.join(";")];
+    for (const p of ranked) {
+      const csvRow = [
+        p.rank ?? p.classement ?? "",
+        p.pseudo ?? "",
+        emailByUid.get(p.uid) ?? p.email ?? "",
+        p.team ?? "",
+        p.score ?? 0,
+        p.lives ?? 0,
+        p.eliminated ? "oui" : "non",
+        p.answersCount ?? 0
+      ].map((v) => `"${String(v).replace(/"/g, '""')}"`);
+      lines.push(csvRow.join(";"));
+    }
+
+    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `resultats_${pin}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    console.error("[History/CSV]", err?.code || "unknown", err);
+    showError(`Export CSV impossible (${err?.code || "erreur"}).`);
+  }
+}
+
+async function deleteSessionCompletely(pin, rowEl) {
+  if (!window.confirm(`Supprimer définitivement la session PIN ${pin} et toutes ses données (joueurs, réponses, méta) ?`)) return;
+  clearError();
+  try {
+    const [playersSnap, answersSnap] = await Promise.all([
+      getDocs(collection(db, "sessions", pin, "players")),
+      getDocs(collection(db, "sessions", pin, "answers"))
+    ]);
+    const refs = [
+      ...playersSnap.docs.map((d) => d.ref),
+      ...answersSnap.docs.map((d) => d.ref),
+      doc(db, "sessions", pin, "meta", "quiz"),
+      doc(db, "sessions", pin, "meta", "board"),
+      doc(db, "sessions", pin)
+    ];
+    // Batch par paquets de 400 max (limite Firestore = 500)
+    for (let i = 0; i < refs.length; i += 400) {
+      const batch = writeBatch(db);
+      refs.slice(i, i + 400).forEach((r) => batch.delete(r));
+      await batch.commit();
+    }
+    rowEl?.remove();
+    if (el.historyList && el.historyList.children.length === 0) {
+      el.historyList.innerHTML = `<p class="muted">Aucune session trouvée.</p>`;
+    }
+  } catch (err) {
+    console.error("[History/Delete]", err?.code || "unknown", err);
+    showError(`Suppression impossible (${err?.code || "erreur"}).`);
+  }
+}
+
+el.btnHistory?.addEventListener("click", () => {
+  [el.setupPanel, el.lobbyPanel, el.livePanel, el.finishPanel, el.testPanel].forEach((p) => p?.classList.add("hidden"));
+  el.historyPanel?.classList.remove("hidden");
+  loadSessionsHistory();
+});
+el.btnHistoryRefresh?.addEventListener("click", loadSessionsHistory);
+el.btnHistoryClose?.addEventListener("click", resetToSetup);
 
 // Mode test local (sans écriture Firestore) reprenant l'interface élève et le mode de jeu sélectionné
 const testState = {
