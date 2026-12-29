@@ -39,8 +39,22 @@
             <select id="strategy-select">
               <option value="pool">Pool global (mélange libre)</option>
               <option value="quota">Par banque (quotas individuels)</option>
+              <option value="manual">Sélection manuelle des questions</option>
             </select>
           </label>
+          <div id="manual-picker-field" class="field hidden" style="margin-top: 8px;">
+            <div class="param-slider-label">
+              <span>Questions sélectionnées : <strong id="manual-selected-count">0</strong></span>
+              <span style="display:flex; gap:6px;">
+                <button id="btn-manual-load" type="button" class="secondary" style="padding:4px 8px; font-size:0.8rem;">Charger</button>
+                <button id="btn-manual-all" type="button" class="secondary" style="padding:4px 8px; font-size:0.8rem;">Tout</button>
+                <button id="btn-manual-none" type="button" class="secondary" style="padding:4px 8px; font-size:0.8rem;">Aucun</button>
+              </span>
+            </div>
+            <div id="manual-questions-list" class="stack" style="max-height:240px; overflow-y:auto; padding:8px; background:var(--bg); border:1px solid var(--border); border-radius:10px;">
+              <span class="muted">Clique sur « Charger » pour afficher les questions des banques cochées.</span>
+            </div>
+          </div>
           <label id="pool-count-field" class="field">
             <span>Nombre de questions (pool global)</span>
             <input id="pool-count-input" type="number" min="1" max="100" value="10" />

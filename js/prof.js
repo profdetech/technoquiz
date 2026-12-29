@@ -27,6 +27,12 @@ const el = {
   strategySelect: document.getElementById("strategy-select"),
   poolCountField: document.getElementById("pool-count-field"),
   poolCountInput: document.getElementById("pool-count-input"),
+  manualPickerField: document.getElementById("manual-picker-field"),
+  manualQuestionsList: document.getElementById("manual-questions-list"),
+  manualSelectedCount: document.getElementById("manual-selected-count"),
+  btnManualLoad: document.getElementById("btn-manual-load"),
+  btnManualAll: document.getElementById("btn-manual-all"),
+  btnManualNone: document.getElementById("btn-manual-none"),
   modeSelect: document.getElementById("mode-select"),
   modeButtons: document.getElementById("mode-buttons"),
   paramLivesWrap: document.getElementById("param-lives-wrap"),
@@ -192,7 +198,7 @@ async function initCatalog() {
       const row = document.createElement("div");
       row.className = "bank-row";
       row.innerHTML = `
-        <label for="${quotaId}"><input type="checkbox" class="bank-check" data-bank-id="${bank.id}" checked /> <strong>${safeTitle}</strong> <span class="muted">(${escapeHtml(bank.level || "—")})</span></label>
+        <label for="${quotaId}"><input type="checkbox" class="bank-check" data-bank-id="${bank.id}" checked /> <strong>${safeTitle}</strong> <span class="muted">(${escapeHtml(bank.level || "—")} · ${Number(bank.count) || 0} q.)</span></label>
         <input id="${quotaId}" name="${quotaId}" type="number" class="bank-quota hidden" data-bank-id="${bank.id}" min="0" max="50" value="5" aria-label="Quota pour ${safeTitle}" />
       `;
       el.banksList.appendChild(row);
@@ -202,9 +208,73 @@ async function initCatalog() {
 }
 
 function syncStrategyUI() {
-  const isQuota = el.strategySelect.value === "quota";
-  el.poolCountField.classList.toggle("hidden", isQuota);
+  const strat = el.strategySelect.value;
+  const isQuota = strat === "quota";
+  const isManual = strat === "manual";
+  el.poolCountField.classList.toggle("hidden", isQuota || isManual);
+  el.manualPickerField?.classList.toggle("hidden", !isManual);
   document.querySelectorAll(".bank-quota").forEach((inp) => inp.classList.toggle("hidden", !isQuota));
+  if (isManual) loadManualQuestions();
+}
+
+let manualQuestionsCache = [];
+
+function updateManualCount() {
+  const count = el.manualQuestionsList?.querySelectorAll(".manual-q-check:checked").length || 0;
+  if (el.manualSelectedCount) el.manualSelectedCount.textContent = String(count);
+}
+
+async function loadManualQuestions() {
+  const checkedIds = [...document.querySelectorAll(".bank-check:checked")].map((c) => c.dataset.bankId);
+  const selectedEntries = state.banks.filter((b) => checkedIds.includes(b.id));
+  if (selectedEntries.length === 0) {
+    manualQuestionsCache = [];
+    if (el.manualQuestionsList) el.manualQuestionsList.innerHTML = `<span class="muted">Sélectionne au moins une banque.</span>`;
+    updateManualCount();
+    return;
+  }
+  if (el.manualQuestionsList) el.manualQuestionsList.innerHTML = `<span class="muted">Chargement…</span>`;
+  try {
+    const { loaded } = await loadBanks(selectedEntries);
+    manualQuestionsCache = [];
+    for (const bank of loaded) {
+      (bank.questions || []).forEach((q, idx) => {
+        manualQuestionsCache.push({
+          ...q,
+          sourceBankId: bank.id,
+          sourceBankTitle: bank.title || bank.id,
+          _manualKey: `${bank.id}:${idx}`
+        });
+      });
+    }
+    if (el.manualQuestionsList) {
+      el.manualQuestionsList.innerHTML = manualQuestionsCache.map((q, i) => `
+        <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:0.88rem;">
+          <input type="checkbox" class="manual-q-check" data-idx="${i}" checked />
+          <span><strong>[${escapeHtml(q.type)}]</strong> ${escapeHtml(q.prompt)} <span class="muted">(${escapeHtml(q.sourceBankTitle)})</span></span>
+        </label>
+      `).join("");
+      el.manualQuestionsList.querySelectorAll(".manual-q-check").forEach((cb) => {
+        cb.addEventListener("change", updateManualCount);
+      });
+    }
+    updateManualCount();
+  } catch (err) {
+    if (el.manualQuestionsList) el.manualQuestionsList.innerHTML = `<span class="muted">Erreur : ${escapeHtml(err.message)}</span>`;
+  }
+}
+
+function getSelectedManualQuestions() {
+  const checks = [...(el.manualQuestionsList?.querySelectorAll(".manual-q-check:checked") || [])];
+  let list = checks.map((cb) => manualQuestionsCache[Number(cb.dataset.idx)]).filter(Boolean);
+  if (el.optShuffleOrder.checked) {
+    list = [...list];
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+  }
+  return list;
 }
 const MODE_DEFAULTS = {
   normal: { basePct: 50, showSpeedSplit: true, fixed: ["Mauvaise réponse : 0 pt", "Pas d'élimination"] },
@@ -283,13 +353,21 @@ async function createSession() {
     const quotasByBank = {};
     document.querySelectorAll(".bank-quota").forEach((inp) => { quotasByBank[inp.dataset.bankId] = Number(inp.value) || 0; });
 
-    const { questions, warnings } = buildSessionSnapshot(loaded, {
-      strategy: el.strategySelect.value,
-      quotasByBank,
-      poolCount: Number(el.poolCountInput.value) || 10,
-      shuffleFinalOrder: el.optShuffleOrder.checked,
-      shuffleOptions: false
-    });
+    let questions = [];
+    let warnings = [];
+    if (el.strategySelect.value === "manual") {
+      questions = getSelectedManualQuestions();
+    } else {
+      const snap = buildSessionSnapshot(loaded, {
+        strategy: el.strategySelect.value,
+        quotasByBank,
+        poolCount: Number(el.poolCountInput.value) || 10,
+        shuffleFinalOrder: el.optShuffleOrder.checked,
+        shuffleOptions: false
+      });
+      questions = snap.questions;
+      warnings = snap.warnings;
+    }
     if (warnings.length > 0) showWarning(warnings.join(" | "));
     if (questions.length === 0) { showError("Aucune question sélectionnée."); return; }
 
@@ -769,6 +847,15 @@ document.addEventListener("keydown", (e) => {
 });
 
 el.strategySelect.addEventListener("change", syncStrategyUI);
+el.btnManualLoad?.addEventListener("click", loadManualQuestions);
+el.btnManualAll?.addEventListener("click", () => {
+  el.manualQuestionsList?.querySelectorAll(".manual-q-check").forEach((cb) => { cb.checked = true; });
+  updateManualCount();
+});
+el.btnManualNone?.addEventListener("click", () => {
+  el.manualQuestionsList?.querySelectorAll(".manual-q-check").forEach((cb) => { cb.checked = false; });
+  updateManualCount();
+});
 el.modeSelect.addEventListener("change", syncModeUI);
 el.modeButtons?.addEventListener("click", (e) => {
   const btn = e.target.closest(".mode-btn");
@@ -1035,13 +1122,19 @@ async function startBankTest() {
     if (loaded.length === 0) { showError("Aucune banque valide chargée."); return; }
     const quotasByBank = {};
     document.querySelectorAll(".bank-quota").forEach((inp) => { quotasByBank[inp.dataset.bankId] = Number(inp.value) || 0; });
-    const { questions } = buildSessionSnapshot(loaded, {
-      strategy: el.strategySelect.value,
-      quotasByBank,
-      poolCount: Number(el.poolCountInput.value) || 10,
-      shuffleFinalOrder: el.optShuffleOrder.checked,
-      shuffleOptions: false
-    });
+    let questions = [];
+    if (el.strategySelect.value === "manual") {
+      questions = getSelectedManualQuestions();
+    } else {
+      const snap = buildSessionSnapshot(loaded, {
+        strategy: el.strategySelect.value,
+        quotasByBank,
+        poolCount: Number(el.poolCountInput.value) || 10,
+        shuffleFinalOrder: el.optShuffleOrder.checked,
+        shuffleOptions: false
+      });
+      questions = snap.questions;
+    }
     if (questions.length === 0) { showError("Aucune question sélectionnée."); return; }
     const gameMode = el.modeSelect.value;
     const modeConfig = buildCurrentModeConfig(gameMode);
