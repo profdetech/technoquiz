@@ -133,6 +133,22 @@ const el = {
   historyList: document.getElementById("history-list"),
   btnHistoryRefresh: document.getElementById("btn-history-refresh"),
   btnHistoryClose: document.getElementById("btn-history-close"),
+  statsPanel: document.getElementById("stats-panel"),
+  statsTitle: document.getElementById("stats-title"),
+  statsList: document.getElementById("stats-list"),
+  btnStatsBack: document.getElementById("btn-stats-back"),
+  btnContrast: document.getElementById("btn-contrast"),
+  btnSound: document.getElementById("btn-sound"),
+  btnImporter: document.getElementById("btn-importer"),
+  importerPanel: document.getElementById("importer-panel"),
+  btnImporterClose: document.getElementById("btn-importer-close"),
+  importFile: document.getElementById("import-file"),
+  importTextarea: document.getElementById("import-textarea"),
+  btnImportValidate: document.getElementById("btn-import-validate"),
+  btnImportUse: document.getElementById("btn-import-use"),
+  btnImportDownload: document.getElementById("btn-import-download"),
+  importFeedback: document.getElementById("import-feedback"),
+  importPreview: document.getElementById("import-preview"),
   btnFullscreen: document.getElementById("btn-fullscreen"),
   btnLogout: document.getElementById("btn-logout")
 };
@@ -362,7 +378,7 @@ async function loadManualQuestions() {
   }
   if (el.manualQuestionsList) el.manualQuestionsList.innerHTML = `<span class="muted">Chargement…</span>`;
   try {
-    const { loaded } = await loadBanks(selectedEntries);
+    const { loaded } = await loadBanksIncludingImported(selectedEntries);
     manualQuestionsCache = [];
     for (const bank of loaded) {
       (bank.questions || []).forEach((q, idx) => {
@@ -389,6 +405,15 @@ async function loadManualQuestions() {
   } catch (err) {
     if (el.manualQuestionsList) el.manualQuestionsList.innerHTML = `<span class="muted">Erreur : ${escapeHtml(err.message)}</span>`;
   }
+}
+
+async function loadBanksIncludingImported(selectedEntries) {
+  const remoteEntries = selectedEntries.filter((b) => !b.isImported);
+  const localLoaded = selectedEntries
+    .filter((b) => b.isImported && importedBanksData.has(b.id))
+    .map((b) => importedBanksData.get(b.id));
+  const res = remoteEntries.length > 0 ? await loadBanks(remoteEntries) : { loaded: [], errors: [] };
+  return { loaded: [...localLoaded, ...res.loaded], errors: res.errors };
 }
 
 function getSelectedManualQuestions() {
@@ -472,7 +497,7 @@ async function createSession() {
 
   el.btnCreate.disabled = true;
   try {
-    const { loaded, errors } = await loadBanks(selectedEntries);
+    const { loaded, errors } = await loadBanksIncludingImported(selectedEntries);
     if (errors.length > 0) showWarning("Banques en erreur : " + errors.map((e) => `${e.bankId} (${e.message})`).join(", "));
     if (loaded.length === 0) { showError("Aucune banque valide chargée."); return; }
 
@@ -746,6 +771,10 @@ function renderSessionState(pin, session) {
     el.btnStopQuiz?.classList.remove("hidden");
     el.finishPanel.classList.remove("hidden");
     renderLeaderboards();
+    if (state.confettiFiredForPin !== pin) {
+      state.confettiFiredForPin = pin;
+      launchConfetti();
+    }
   }
 }
 
@@ -780,6 +809,7 @@ function startLocalTimer(startedAtTs, timerSec, autoReveal) {
     }
     if (remainingSec === 0) {
       clearInterval(state.timerInterval);
+      playEndTimerBeep();
       if (autoReveal && state.pin && state.session?.status === "question") triggerReveal();
     }
   };
@@ -1068,10 +1098,159 @@ function resetToSetup() {
   el.statusBadge.textContent = "Préparation";
   el.btnEndPodium?.classList.add("hidden");
   el.btnStopQuiz?.classList.add("hidden");
-  [el.lobbyPanel, el.livePanel, el.finishPanel, el.testPanel, el.historyPanel].forEach((p) => p?.classList.add("hidden"));
+  [el.lobbyPanel, el.livePanel, el.finishPanel, el.testPanel, el.historyPanel, el.importerPanel, el.statsPanel].forEach((p) => p?.classList.add("hidden"));
   el.setupPanel.classList.remove("hidden");
   showWarning("");
 }
+
+// =========================================================================
+// ÉDITEUR / IMPORTEUR DE BANQUES JSON (validation + prévisualisation)
+// =========================================================================
+const VALID_Q_TYPES = new Set([
+  "qcm_single", "qcm_multi", "true_false", "short_text",
+  "fill_blank", "numeric", "ordering", "matching"
+]);
+let lastValidatedBank = null;
+const importedBanksData = new Map();
+
+function validateBankJson(raw) {
+  const errors = [];
+  let data;
+  try {
+    data = JSON.parse(raw);
+  } catch (err) {
+    return { ok: false, errors: [`Syntaxe JSON invalide : ${err.message}`], data: null };
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return { ok: false, errors: ["La racine doit être un objet JSON."], data: null };
+  }
+  if (!data.title || typeof data.title !== "string") errors.push("Champ « title » manquant ou invalide.");
+  if (!Array.isArray(data.questions) || data.questions.length === 0) {
+    errors.push("Champ « questions » manquant ou vide.");
+  } else {
+    data.questions.forEach((q, idx) => {
+      const label = `Question #${idx + 1} (${q?.id || "sans id"})`;
+      if (!q || typeof q !== "object") { errors.push(`${label} : objet invalide.`); return; }
+      if (!VALID_Q_TYPES.has(q.type)) errors.push(`${label} : type inconnu « ${q.type} ».`);
+      if (!q.prompt || typeof q.prompt !== "string") errors.push(`${label} : énoncé « prompt » manquant.`);
+      if (q.type === "qcm_single") {
+        if (!Array.isArray(q.options) || q.options.length < 2) errors.push(`${label} : « options » doit contenir au moins 2 choix.`);
+        else if (typeof q.answer !== "number" || q.answer < 0 || q.answer >= q.options.length) errors.push(`${label} : « answer » doit être un index valide.`);
+      }
+      if (q.type === "qcm_multi") {
+        if (!Array.isArray(q.options) || q.options.length < 2) errors.push(`${label} : « options » invalide.`);
+        if (!Array.isArray(q.answer) || q.answer.length === 0) errors.push(`${label} : « answer » doit être un tableau d'index.`);
+      }
+      if (q.type === "true_false" && typeof q.answer !== "boolean") errors.push(`${label} : « answer » doit être true ou false.`);
+      if ((q.type === "short_text" || q.type === "fill_blank") && (!Array.isArray(q.acceptedAnswers) || q.acceptedAnswers.length === 0)) {
+        errors.push(`${label} : « acceptedAnswers » doit être un tableau non vide.`);
+      }
+      if (q.type === "numeric" && typeof q.answer !== "number") errors.push(`${label} : « answer » doit être un nombre.`);
+      if (q.type === "ordering" && (!Array.isArray(q.items) || !Array.isArray(q.answer) || q.items.length !== q.answer.length)) {
+        errors.push(`${label} : « items » et « answer » doivent être des tableaux de même taille.`);
+      }
+      if (q.type === "matching") {
+        if (!Array.isArray(q.left) || !Array.isArray(q.right) || !Array.isArray(q.pairs)) {
+          errors.push(`${label} : « left », « right » et « pairs » sont requis.`);
+        } else if (q.pairs.some((p) => Array.isArray(p))) {
+          errors.push(`${label} : « pairs » ne doit pas contenir de tableaux imbriqués (utiliser { leftIndex, rightIndex }).`);
+        }
+      }
+    });
+  }
+  return { ok: errors.length === 0, errors, data };
+}
+
+el.btnImporter?.addEventListener("click", () => {
+  [el.setupPanel, el.lobbyPanel, el.livePanel, el.finishPanel, el.testPanel, el.historyPanel].forEach((p) => p?.classList.add("hidden"));
+  el.importerPanel?.classList.remove("hidden");
+});
+el.btnImporterClose?.addEventListener("click", resetToSetup);
+
+el.importFile?.addEventListener("change", (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    if (el.importTextarea) el.importTextarea.value = String(reader.result || "");
+  };
+  reader.readAsText(file, "utf-8");
+});
+
+el.btnImportValidate?.addEventListener("click", () => {
+  const raw = el.importTextarea?.value || "";
+  const { ok, errors, data } = validateBankJson(raw);
+  if (!ok) {
+    lastValidatedBank = null;
+    el.btnImportUse?.classList.add("hidden");
+    el.btnImportDownload?.classList.add("hidden");
+    if (el.importFeedback) {
+      el.importFeedback.innerHTML = `<div class="alert error">${errors.map((err) => `<div>• ${escapeHtml(err)}</div>`).join("")}</div>`;
+    }
+    if (el.importPreview) el.importPreview.innerHTML = "";
+    return;
+  }
+  lastValidatedBank = data;
+  el.btnImportUse?.classList.remove("hidden");
+  el.btnImportDownload?.classList.remove("hidden");
+  if (el.importFeedback) {
+    el.importFeedback.innerHTML = `<div class="alert info">✅ JSON valide : <strong>${escapeHtml(data.title)}</strong> (${data.questions.length} questions).</div>`;
+  }
+  if (el.importPreview) {
+    el.importPreview.innerHTML = data.questions.map((q, i) => `
+      <div class="bank-row"><span><strong>${i + 1}. [${escapeHtml(q.type)}]</strong> ${escapeHtml(q.prompt)}</span><span class="muted">${Number(q.timerSec ?? data.defaultTimerSec ?? 20)}s</span></div>
+    `).join("");
+  }
+});
+
+el.btnImportUse?.addEventListener("click", () => {
+  if (!lastValidatedBank) return;
+  const id = String(lastValidatedBank.bankId || `import-${Date.now()}`).replace(/[^a-zA-Z0-9_-]/g, "-");
+  const entry = {
+    id,
+    title: `${lastValidatedBank.title} (importée)`,
+    level: lastValidatedBank.level || "Importées",
+    count: lastValidatedBank.questions.length,
+    isImported: true
+  };
+  importedBanksData.set(id, { id, title: entry.title, questions: lastValidatedBank.questions });
+  state.banks = [...state.banks.filter((b) => b.id !== id), entry];
+
+  // Ajoute une case à cocher dans #banks-list si absente
+  let group = el.banksList.querySelector(`.bank-group[data-level="${entry.level}"]`);
+  if (!group) {
+    group = document.createElement("details");
+    group.className = "bank-group";
+    group.dataset.level = entry.level;
+    group.open = true;
+    group.innerHTML = `<summary class="bank-group-header"><strong>${escapeHtml(entry.level)}</strong></summary><div class="stack bank-group-list"></div>`;
+    el.banksList.prepend(group);
+  }
+  const listWrap = group.querySelector(".bank-group-list");
+  if (listWrap && !listWrap.querySelector(`.bank-check[data-bank-id="${id}"]`)) {
+    const row = document.createElement("div");
+    row.className = "bank-row";
+    row.dataset.search = `${entry.title} ${entry.level} ${entry.id}`.toLowerCase();
+    row.innerHTML = `<label><input type="checkbox" class="bank-check" data-bank-id="${escapeHtml(id)}" data-level="${escapeHtml(entry.level)}" checked /> <strong>${escapeHtml(entry.title)}</strong> <span class="muted">(${entry.count} q.)</span></label>`;
+    row.querySelector(".bank-check").addEventListener("change", updateBanksSummary);
+    listWrap.appendChild(row);
+  }
+  updateBanksSummary();
+  showWarning(`Banque « ${entry.title} » ajoutée en mémoire (prête à tester ou lancer).`);
+  resetToSetup();
+});
+
+el.btnImportDownload?.addEventListener("click", () => {
+  if (!lastValidatedBank) return;
+  const name = `${lastValidatedBank.bankId || "banque-quiz"}.json`;
+  const blob = new Blob([JSON.stringify(lastValidatedBank, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+});
 
 // =========================================================================
 // GESTION DES ANCIENNES SESSIONS (lister, ouvrir, exporter CSV, supprimer)
@@ -1111,11 +1290,13 @@ async function loadSessionsHistory() {
         </div>
         <div class="group-actions">
           <button type="button" class="primary btn-xs btn-hist-open">Ouvrir</button>
+          <button type="button" class="secondary btn-xs btn-hist-stats">📊 Stats</button>
           <button type="button" class="secondary btn-xs btn-hist-csv">Exporter CSV</button>
           <button type="button" class="kick-btn btn-xs btn-hist-del">Supprimer</button>
         </div>
       `;
       row.querySelector(".btn-hist-open").addEventListener("click", () => openPastSession(s.pin));
+      row.querySelector(".btn-hist-stats").addEventListener("click", () => openSessionStats(s.pin));
       row.querySelector(".btn-hist-csv").addEventListener("click", () => exportSessionCsv(s.pin));
       row.querySelector(".btn-hist-del").addEventListener("click", () => deleteSessionCompletely(s.pin, row));
       el.historyList.appendChild(row);
@@ -1230,6 +1411,115 @@ el.btnHistory?.addEventListener("click", () => {
 });
 el.btnHistoryRefresh?.addEventListener("click", loadSessionsHistory);
 el.btnHistoryClose?.addEventListener("click", resetToSetup);
+el.btnStatsBack?.addEventListener("click", () => {
+  el.statsPanel?.classList.add("hidden");
+  el.historyPanel?.classList.remove("hidden");
+});
+
+async function openSessionStats(pin) {
+  clearError();
+  [el.setupPanel, el.lobbyPanel, el.livePanel, el.finishPanel, el.testPanel, el.historyPanel, el.importerPanel].forEach((p) => p?.classList.add("hidden"));
+  el.statsPanel?.classList.remove("hidden");
+  if (el.statsTitle) el.statsTitle.textContent = `📊 Statistiques — PIN ${pin}`;
+  if (el.statsList) el.statsList.innerHTML = `<p class="muted">Chargement des statistiques…</p>`;
+  try {
+    const [quizSnap, answersSnap] = await Promise.all([
+      getDoc(doc(db, "sessions", pin, "meta", "quiz")),
+      getDocs(collection(db, "sessions", pin, "answers"))
+    ]);
+    const questions = quizSnap.exists() ? (quizSnap.data().selectedQuestions || []) : [];
+    const answers = answersSnap.docs.map((d) => d.data());
+    if (questions.length === 0) {
+      if (el.statsList) el.statsList.innerHTML = `<p class="muted">Aucune question trouvée pour cette session.</p>`;
+      return;
+    }
+    if (el.statsList) {
+      el.statsList.innerHTML = questions.map((q, idx) => {
+        const qAns = answers.filter((a) => a.questionIndex === idx);
+        const correct = qAns.filter((a) => evaluateQuestion(q, normalizeStoredAnswer(q, a)?.value).isCorrect).length;
+        const pct = qAns.length > 0 ? Math.round((correct / qAns.length) * 100) : 0;
+        const cls = pct >= 70 ? "row-correct" : pct >= 40 ? "" : "row-wrong";
+        return `
+          <div class="bank-row ${cls}" style="flex-wrap:wrap;">
+            <span style="flex:1;"><strong>Q${idx + 1}.</strong> ${escapeHtml(q.prompt)}</span>
+            <span><strong>${pct}%</strong> <span class="muted">(${correct}/${qAns.length} justes)</span></span>
+          </div>
+        `;
+      }).join("");
+    }
+  } catch (err) {
+    console.error("[History/Stats]", err?.code || "unknown", err);
+    if (el.statsList) el.statsList.innerHTML = `<p class="muted">Erreur de chargement (${escapeHtml(err?.code || err.message)}).</p>`;
+  }
+}
+
+// =========================================================================
+// CONTRASTE ÉLEVÉ / ACCESSIBILITÉ DYS, AUDIO & CONFETTIS
+// =========================================================================
+const CONTRAST_KEY = "quiz_classe_high_contrast";
+const SOUND_KEY = "quiz_classe_sound_on";
+
+function setContrast(on) {
+  document.body.classList.toggle("high-contrast", on);
+  if (el.btnContrast) {
+    el.btnContrast.setAttribute("aria-pressed", String(on));
+    el.btnContrast.textContent = on ? "👁️ Contraste ✓" : "👁️ Contraste";
+  }
+}
+if (localStorage.getItem(CONTRAST_KEY) === "1") setContrast(true);
+el.btnContrast?.addEventListener("click", () => {
+  const next = !document.body.classList.contains("high-contrast");
+  localStorage.setItem(CONTRAST_KEY, next ? "1" : "0");
+  setContrast(next);
+});
+
+let soundEnabled = localStorage.getItem(SOUND_KEY) !== "0";
+function updateSoundBtn() {
+  if (!el.btnSound) return;
+  el.btnSound.setAttribute("aria-pressed", String(soundEnabled));
+  el.btnSound.textContent = soundEnabled ? "🔊 Son" : "🔇 Muet";
+}
+updateSoundBtn();
+el.btnSound?.addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  localStorage.setItem(SOUND_KEY, soundEnabled ? "1" : "0");
+  updateSoundBtn();
+});
+
+function playEndTimerBeep() {
+  if (!soundEnabled) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(660, ctx.currentTime);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.35);
+  } catch { /* ignore audio errors */ }
+}
+
+function launchConfetti() {
+  const layer = document.createElement("div");
+  layer.className = "confetti-layer";
+  const colors = ["#facc15", "#38bdf8", "#22c55e", "#f43f5e", "#a855f7", "#fb923c"];
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement("span");
+    piece.className = "confetti-piece";
+    piece.style.left = `${Math.random() * 100}vw`;
+    piece.style.background = colors[i % colors.length];
+    piece.style.animationDelay = `${Math.random() * 0.8}s`;
+    layer.appendChild(piece);
+  }
+  document.body.appendChild(layer);
+  setTimeout(() => layer.remove(), 3600);
+}
 
 // Mode test local (sans écriture Firestore) reprenant l'interface élève et le mode de jeu sélectionné
 const testState = {
@@ -1450,7 +1740,7 @@ async function startBankTest() {
   if (selectedEntries.length === 0) { showError("Sélectionne au moins une banque à tester."); return; }
   el.btnTestBanks.disabled = true;
   try {
-    const { loaded, errors } = await loadBanks(selectedEntries);
+    const { loaded, errors } = await loadBanksIncludingImported(selectedEntries);
     if (errors.length > 0) showWarning("Banques en erreur : " + errors.map((e) => `${e.bankId} (${e.message})`).join(", "));
     if (loaded.length === 0) { showError("Aucune banque valide chargée."); return; }
     const quotasByBank = {};

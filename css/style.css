@@ -463,6 +463,44 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .leaderboard li.row-correct { background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.65); }
 .leaderboard li.row-wrong { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.65); }
 .live-leaderboards { margin-top: 18px; }
+
+/* Mode Contraste Élevé / Accessibilité DYS */
+body.high-contrast {
+  --bg: #000000 !important;
+  --bg-pattern: none !important;
+  --surface: #111111 !important;
+  --surface-2: #222222 !important;
+  --text: #ffffff !important;
+  --muted: #facc15 !important;
+  --border: #ffffff !important;
+  letter-spacing: 0.03em;
+}
+body.high-contrast .card,
+body.high-contrast .bank-row,
+body.high-contrast .leaderboard li {
+  box-shadow: none !important;
+}
+
+/* Confettis podium final */
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 90;
+}
+.confetti-piece {
+  position: absolute;
+  top: -12px;
+  width: 10px;
+  height: 16px;
+  border-radius: 2px;
+  animation: confetti-fall 2.6s linear forwards;
+}
+@keyframes confetti-fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+}
 .score-giant { font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 800; color: var(--primary); margin: 10px 0; }
 
 .lightbox { position: fixed; inset: 0; z-index: 100; background: rgba(2, 6, 23, 0.92); display: flex; align-items: center; justify-content: center; padding: 24px; }

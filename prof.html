@@ -14,6 +14,9 @@
       <span id="status-badge" class="badge">Préparation</span>
     </div>
     <div class="topbar-actions">
+      <button id="btn-contrast" type="button" class="secondary" aria-pressed="false">👁️ Contraste</button>
+      <button id="btn-sound" type="button" class="secondary" aria-pressed="true">🔊 Son</button>
+      <button id="btn-importer" type="button" class="secondary">📥 Importer JSON</button>
       <button id="btn-history" type="button" class="secondary">📜 Anciennes sessions</button>
       <button id="btn-end-podium" type="button" class="warning hidden">Fin du quiz - Podium</button>
       <button id="btn-stop-quiz" type="button" class="secondary hidden">Arrêter le quiz</button>
@@ -25,6 +28,44 @@
   <main id="prof-app" class="container">
     <p id="prof-error" class="alert error hidden"></p>
     <p id="prof-warning" class="alert warning hidden"></p>
+
+    <section id="importer-panel" class="card hidden">
+      <div class="lobby-header">
+        <div>
+          <h1 style="margin:0;">📥 Éditeur / Importeur de banque JSON</h1>
+          <p class="muted" style="margin:4px 0 0;">Collez ou importez un fichier JSON (ex. généré avec <code>skill-generateur-quiz.md</code>) pour le valider et l'utiliser immédiatement.</p>
+        </div>
+        <button id="btn-importer-close" type="button" class="primary">Retour</button>
+      </div>
+      <div class="stack">
+        <label class="field">
+          <span>Importer un fichier .json</span>
+          <input id="import-file" type="file" accept=".json,application/json" />
+        </label>
+        <label class="field">
+          <span>Contenu JSON</span>
+          <textarea id="import-textarea" rows="12" style="width:100%; font-family:ui-monospace, monospace; font-size:0.86rem; padding:12px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:10px;" placeholder='{ "bankId": "mon-quiz-5e", "title": "Mon Quiz", "questions": [ ... ] }'></textarea>
+        </label>
+        <div class="controls-row">
+          <button id="btn-import-validate" type="button" class="primary">✓ Valider &amp; Prévisualiser</button>
+          <button id="btn-import-use" type="button" class="warning hidden">Ajouter aux banques</button>
+          <button id="btn-import-download" type="button" class="secondary hidden">⬇ Télécharger .json</button>
+        </div>
+        <div id="import-feedback"></div>
+        <div id="import-preview" class="stack" style="max-height:260px; overflow-y:auto;"></div>
+      </div>
+    </section>
+
+    <section id="stats-panel" class="card hidden">
+      <div class="lobby-header">
+        <div>
+          <h1 id="stats-title" style="margin:0;">📊 Statistiques de la session</h1>
+          <p class="muted" style="margin:4px 0 0;">Taux de réussite par question pour repérer les notions à revoir.</p>
+        </div>
+        <button id="btn-stats-back" type="button" class="primary">← Retour aux sessions</button>
+      </div>
+      <div id="stats-list" class="stack"></div>
+    </section>
 
     <section id="history-panel" class="card hidden">
       <div class="lobby-header">

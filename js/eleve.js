@@ -21,6 +21,7 @@ const el = {
   hudLives: document.getElementById("hud-lives"),
   btnLeave: document.getElementById("btn-leave"),
   btnLogout: document.getElementById("btn-logout"),
+  btnContrast: document.getElementById("btn-contrast"),
   error: document.getElementById("student-error"),
   info: document.getElementById("student-info"),
   joinPanel: document.getElementById("join-panel"),
@@ -432,6 +433,22 @@ el.answerForm.addEventListener("submit", submitAnswer);
 el.btnLeave.addEventListener("click", () => { cleanupListeners(); clearSessionStorage(); state.pin = null; state.player = null; renderHud(); setActiveScreen("join"); });
 el.btnReplayJoin.addEventListener("click", () => { cleanupListeners(); clearSessionStorage(); state.pin = null; state.player = null; renderHud(); setActiveScreen("join"); });
 el.btnLogout.addEventListener("click", () => { cleanupListeners(); clearSessionStorage(); logout(); });
+
+// Mode Contraste Élevé / Accessibilité DYS (persisté en localStorage)
+const CONTRAST_KEY = "quiz_classe_high_contrast";
+function setContrast(on) {
+  document.body.classList.toggle("high-contrast", on);
+  if (el.btnContrast) {
+    el.btnContrast.setAttribute("aria-pressed", String(on));
+    el.btnContrast.textContent = on ? "👁️ Contraste ✓" : "👁️ Contraste";
+  }
+}
+if (localStorage.getItem(CONTRAST_KEY) === "1") setContrast(true);
+el.btnContrast?.addEventListener("click", () => {
+  const next = !document.body.classList.contains("high-contrast");
+  localStorage.setItem(CONTRAST_KEY, next ? "1" : "0");
+  setContrast(next);
+});
 
 watchAuth(async (user) => {
   if (!user) { window.location.href = "index.html"; return; }
