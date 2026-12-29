@@ -24,6 +24,11 @@ const el = {
   livePanel: document.getElementById("live-panel"),
   finishPanel: document.getElementById("finish-panel"),
   banksList: document.getElementById("banks-list"),
+  banksSearch: document.getElementById("banks-search"),
+  banksSelectedSummary: document.getElementById("banks-selected-summary"),
+  banksLevelFilters: document.getElementById("banks-level-filters"),
+  btnBanksAll: document.getElementById("btn-banks-all"),
+  btnBanksNone: document.getElementById("btn-banks-none"),
   strategySelect: document.getElementById("strategy-select"),
   poolCountField: document.getElementById("pool-count-field"),
   poolCountInput: document.getElementById("pool-count-input"),
@@ -187,22 +192,122 @@ function startAutoNextTimer(delaySec, isLast) {
   }, 1000);
 }
 
+let activeLevelFilter = "all";
+
+function updateBanksSummary() {
+  const checked = [...document.querySelectorAll(".bank-check:checked")];
+  const totalQ = checked.reduce((sum, cb) => {
+    const bank = state.banks.find((b) => b.id === cb.dataset.bankId);
+    return sum + (Number(bank?.count) || 0);
+  }, 0);
+  if (el.banksSelectedSummary) {
+    el.banksSelectedSummary.textContent = `${checked.length} banque(s) · ${totalQ} q.`;
+  }
+}
+
+function applyBankFilters() {
+  const term = (el.banksSearch?.value || "").trim().toLowerCase();
+  el.banksList.querySelectorAll(".bank-group").forEach((group) => {
+    const level = group.dataset.level || "";
+    const levelOk = activeLevelFilter === "all" || level === activeLevelFilter;
+    let visibleCount = 0;
+    group.querySelectorAll(".bank-row").forEach((row) => {
+      const text = row.dataset.search || "";
+      const match = levelOk && (!term || text.includes(term));
+      row.classList.toggle("hidden", !match);
+      if (match) visibleCount += 1;
+    });
+    group.classList.toggle("hidden", visibleCount === 0);
+  });
+}
+
 async function initCatalog() {
   try {
     state.banks = await loadManifest("data/manifest.json");
-    el.banksList.innerHTML = "";
+    const groups = new Map();
     for (const bank of state.banks) {
-      const safeBankId = String(bank.id).replace(/[^a-zA-Z0-9_-]/g, "_");
-      const quotaId = `quota-${safeBankId}`;
-      const safeTitle = escapeHtml(bank.title);
-      const row = document.createElement("div");
-      row.className = "bank-row";
-      row.innerHTML = `
-        <label for="${quotaId}"><input type="checkbox" class="bank-check" data-bank-id="${bank.id}" checked /> <strong>${safeTitle}</strong> <span class="muted">(${escapeHtml(bank.level || "—")} · ${Number(bank.count) || 0} q.)</span></label>
-        <input id="${quotaId}" name="${quotaId}" type="number" class="bank-quota hidden" data-bank-id="${bank.id}" min="0" max="50" value="5" aria-label="Quota pour ${safeTitle}" />
-      `;
-      el.banksList.appendChild(row);
+      const lvl = bank.level || "Autres";
+      if (!groups.has(lvl)) groups.set(lvl, []);
+      groups.get(lvl).push(bank);
     }
+
+    if (el.banksLevelFilters) {
+      const levels = ["all", ...groups.keys()];
+      el.banksLevelFilters.innerHTML = levels.map((lvl) => {
+        const label = lvl === "all" ? "Tous" : lvl;
+        return `<button type="button" class="level-filter-btn ${lvl === activeLevelFilter ? "active" : ""}" data-level="${escapeHtml(lvl)}">${escapeHtml(label)}</button>`;
+      }).join("");
+      el.banksLevelFilters.querySelectorAll(".level-filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeLevelFilter = btn.dataset.level;
+          el.banksLevelFilters.querySelectorAll(".level-filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          applyBankFilters();
+        });
+      });
+    }
+
+    el.banksList.innerHTML = "";
+    for (const [level, banks] of groups.entries()) {
+      const levelQ = banks.reduce((s, b) => s + (Number(b.count) || 0), 0);
+      const details = document.createElement("details");
+      details.className = "bank-group";
+      details.dataset.level = level;
+      details.open = true;
+
+      const summary = document.createElement("summary");
+      summary.className = "bank-group-header";
+      summary.innerHTML = `
+        <span><strong>${escapeHtml(level)}</strong> <span class="muted">(${banks.length} banque(s) · ${levelQ} q.)</span></span>
+        <span class="group-actions">
+          <button type="button" class="secondary btn-xs group-check-all" data-level="${escapeHtml(level)}">+ Tout</button>
+          <button type="button" class="secondary btn-xs group-check-none" data-level="${escapeHtml(level)}">Aucun</button>
+        </span>
+      `;
+      details.appendChild(summary);
+
+      const listWrap = document.createElement("div");
+      listWrap.className = "stack bank-group-list";
+      for (const bank of banks) {
+        const safeBankId = String(bank.id).replace(/[^a-zA-Z0-9_-]/g, "_");
+        const quotaId = `quota-${safeBankId}`;
+        const safeTitle = escapeHtml(bank.title);
+        const row = document.createElement("div");
+        row.className = "bank-row";
+        row.dataset.search = `${bank.title} ${bank.level || ""} ${bank.id}`.toLowerCase();
+        row.innerHTML = `
+          <label for="${quotaId}"><input type="checkbox" class="bank-check" data-bank-id="${escapeHtml(bank.id)}" data-level="${escapeHtml(level)}" checked /> <strong>${safeTitle}</strong> <span class="muted">(${Number(bank.count) || 0} q.)</span></label>
+          <input id="${quotaId}" name="${quotaId}" type="number" class="bank-quota hidden" data-bank-id="${escapeHtml(bank.id)}" min="0" max="50" value="5" aria-label="Quota pour ${safeTitle}" />
+        `;
+        row.querySelector(".bank-check").addEventListener("change", updateBanksSummary);
+        listWrap.appendChild(row);
+      }
+      details.appendChild(listWrap);
+
+      details.querySelector(".group-check-all").addEventListener("click", (e) => {
+        e.preventDefault();
+        details.querySelectorAll(".bank-check").forEach((cb) => { cb.checked = true; });
+        updateBanksSummary();
+      });
+      details.querySelector(".group-check-none").addEventListener("click", (e) => {
+        e.preventDefault();
+        details.querySelectorAll(".bank-check").forEach((cb) => { cb.checked = false; });
+        updateBanksSummary();
+      });
+
+      el.banksList.appendChild(details);
+    }
+
+    el.banksSearch?.addEventListener("input", applyBankFilters);
+    el.btnBanksAll?.addEventListener("click", () => {
+      el.banksList.querySelectorAll(".bank-row:not(.hidden) .bank-check").forEach((cb) => { cb.checked = true; });
+      updateBanksSummary();
+    });
+    el.btnBanksNone?.addEventListener("click", () => {
+      el.banksList.querySelectorAll(".bank-row:not(.hidden) .bank-check").forEach((cb) => { cb.checked = false; });
+      updateBanksSummary();
+    });
+
+    updateBanksSummary();
     syncStrategyUI();
   } catch (err) { showError(`Catalogue indisponible : ${err.message}`); }
 }

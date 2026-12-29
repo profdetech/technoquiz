@@ -240,8 +240,47 @@ body[data-theme="lab_blueprint"] {
 }
 
 .container { width: min(1160px, 100% - 32px); margin: 24px auto 48px; }
+.prof-body .container { width: min(1380px, 100% - 40px); }
 .container.narrow { width: min(640px, 100% - 32px); }
 .narrow-center { max-width: 680px; margin: 0 auto; }
+
+/* Mise en page desktop optimisée pour la préparation de session prof */
+#setup-panel h1 { margin-top: 0; margin-bottom: 18px; }
+#setup-panel .grid-2 {
+  grid-template-columns: minmax(360px, 1fr) minmax(460px, 1.25fr);
+  gap: 28px;
+  align-items: start;
+}
+#setup-panel .grid-2 > div {
+  background: rgba(0, 0, 0, 0.14);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+}
+#setup-panel .grid-2 > div h2 {
+  margin-top: 0;
+  margin-bottom: 14px;
+  font-size: 1.15rem;
+}
+#banks-list {
+  max-height: 60vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+#setup-panel .mode-btn-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#setup-panel .controls-row {
+  margin-top: 14px;
+}
+#setup-panel .controls-row button {
+  flex: 1;
+  padding: 13px 18px;
+}
+@media (max-width: 980px) {
+  #setup-panel .grid-2 { grid-template-columns: 1fr; }
+  #setup-panel .mode-btn-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 
 .card {
   background: var(--surface);
@@ -303,6 +342,37 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .bank-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
 .bank-quota { width: 78px; }
+.banks-toolbar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.banks-toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.btn-xs { padding: 4px 10px; font-size: 0.8rem; border-radius: 8px; }
+.level-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.level-filter-btn {
+  padding: 5px 12px;
+  font-size: 0.82rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+}
+.level-filter-btn.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.bank-group {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.14);
+  padding: 8px 10px;
+}
+.bank-group-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+  padding: 4px 2px;
+}
+.bank-group-list { margin-top: 8px; gap: 8px; }
+.group-actions { display: inline-flex; gap: 6px; }
 
 /* Boutons de modes de jeu & paramètres live */
 .mode-btn-grid {

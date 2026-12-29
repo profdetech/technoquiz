@@ -30,6 +30,15 @@
       <div class="grid-2">
         <div>
           <h2>1. Banques de questions</h2>
+          <div class="banks-toolbar">
+            <input id="banks-search" type="search" placeholder="🔎 Filtrer par titre ou niveau…" autocomplete="off" />
+            <div class="banks-toolbar-actions">
+              <span id="banks-selected-summary" class="badge">0 banque · 0 q.</span>
+              <button id="btn-banks-all" type="button" class="secondary btn-xs">Tout cocher</button>
+              <button id="btn-banks-none" type="button" class="secondary btn-xs">Tout décocher</button>
+            </div>
+          </div>
+          <div id="banks-level-filters" class="level-filters"></div>
           <div id="banks-list" class="stack">Chargement du catalogue…</div>
         </div>
         <div>
