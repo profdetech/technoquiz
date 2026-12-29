@@ -118,6 +118,16 @@ async function joinSession(pin, rawPseudo, { isReconnect = false } = {}) {
 
   el.btnJoin.disabled = true;
   try {
+    // Reconnexion rapide : évite les 2 getDoc() redondants avec onSnapshot
+    if (isReconnect) {
+      state.pin = cleanPin;
+      state.player = { pseudo };
+      saveSessionStorage(cleanPin, pseudo);
+      attachListeners(cleanPin);
+      showInfo("Reconnexion effectuée.");
+      return;
+    }
+
     const sessionSnap = await getDoc(doc(db, "sessions", cleanPin));
     if (!sessionSnap.exists()) { showError("Session introuvable."); return; }
     const sessionData = sessionSnap.data();
