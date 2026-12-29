@@ -21,6 +21,11 @@ service cloud.firestore {
       allow read: if isProf() || isStudent();
       allow create, update, delete: if isProf();
 
+      match /meta/{docId} {
+        allow read: if isProf() || isStudent();
+        allow write: if isProf();
+      }
+
       match /players/{uid} {
         allow read: if isProf() || (isStudent() && request.auth.uid == uid);
 

@@ -9,7 +9,7 @@ import { computeScoreUpdate, applyPoolDistribution, applyTieBreak, computeLeader
 const db = getFirestore(app);
 
 const state = {
-  user: null, banks: [], loadedBanks: [], pin: null, session: null, players: [],
+  user: null, banks: [], loadedBanks: [], selectedQuestions: [], pin: null, session: null, players: [],
   currentAnswers: new Map(), answersQuestionIndex: -1, creditedLateJoiners: new Set(), unsubSession: null, unsubPlayers: null, unsubAnswers: null,
   timerInterval: null, autoNextInterval: null, autoNextRemainingSec: 0, autoNextPaused: false, batchAppliedForIndex: -1
 };
@@ -557,26 +557,35 @@ async function createSession() {
 }
 
 const issues = [];
-const payload = sanitizeFirestoreValue({
+const sessionPayload = sanitizeFirestoreValue({
   ownerUid: state.user.uid,
   status: "lobby",
   gameMode,
   theme: el.themeSelect?.value || "default",
   modeConfig,
   currentIndex: 0,
+  questionsCount: questions.length,
   timerSec: questions[0]?.timerSec || 20,
   questionStartedAt: null,
-  selectedQuestions: questions,
   createdAt: serverTimestamp()
 }, "session", issues);
+
+const quizPayload = sanitizeFirestoreValue({
+  selectedQuestions: questions
+}, "meta.quiz", issues);
 
 if (issues.length) {
   console.warn("[Firestore sanitize]", issues);
 }
 
-await setDoc(doc(db, "sessions", pin), payload);
+const initBatch = writeBatch(db);
+initBatch.set(doc(db, "sessions", pin), sessionPayload);
+initBatch.set(doc(db, "sessions", pin, "meta", "quiz"), quizPayload);
+initBatch.set(doc(db, "sessions", pin, "meta", "board"), { updatedAtIndex: -1, players: [] });
+await initBatch.commit();
 
     state.pin = pin;
+    state.selectedQuestions = questions;
     state.batchAppliedForIndex = -1;
     attachSessionListeners(pin);
   } catch (err) {
@@ -594,17 +603,24 @@ function attachSessionListeners(pin) {
     renderSessionState(pin, state.session);
   });
   state.unsubPlayers = onSnapshot(collection(db, "sessions", pin, "players"), (snap) => {
-    state.players = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+    const prevByUid = new Map(state.players.map((p) => [p.uid, p]));
     const startingScore = Number(state.session?.modeConfig?.startingScore ?? 0);
-    if (startingScore > 0 && state.session?.status !== "lobby" && state.session?.status !== "finished") {
-      for (const p of state.players) {
-        if ((p.score ?? 0) === 0 && (p.answersCount ?? 0) === 0 && p.lastAnsweredIndex === undefined && !state.creditedLateJoiners.has(p.uid)) {
-          state.creditedLateJoiners.add(p.uid);
-          updateDoc(doc(db, "sessions", pin, "players", p.uid), { score: increment(startingScore) }).catch((err) => {
-            console.error("[Bet/LateJoin]", err?.code || "unknown", err);
-          });
-        }
+    let boardDirty = false;
+    state.players = snap.docs.map((d) => {
+      const existing = prevByUid.get(d.id);
+      if (existing) return { ...existing, pseudo: d.data().pseudo, email: d.data().email, team: d.data().team ?? null };
+      const joined = { uid: d.id, ...d.data() };
+      if (startingScore > 0 && state.session?.status !== "lobby" && state.session?.status !== "finished" && !state.creditedLateJoiners.has(d.id)) {
+        state.creditedLateJoiners.add(d.id);
+        joined.score = startingScore;
+        boardDirty = true;
       }
+      return joined;
+    });
+    if (boardDirty && state.pin) {
+      writeBoardDoc(state.pin, state.session?.currentIndex ?? 0).catch((err) => {
+        console.error("[Bet/LateJoin]", err?.code || "unknown", err);
+      });
     }
     renderLobbyPlayers();
     renderLeaderboards();
@@ -631,6 +647,35 @@ function applyTheme(themeKey) {
   else document.body.dataset.theme = themeKey;
 }
 
+function getSessionQuestions() {
+  return state.selectedQuestions.length > 0 ? state.selectedQuestions : (state.session?.selectedQuestions || []);
+}
+
+function buildPublicBoardPlayers() {
+  const ranked = computeLeaderboard(state.players);
+  // Jamais d'adresse e-mail dans meta/board (lisible par les élèves)
+  return ranked.map((p) => ({
+    uid: p.uid,
+    pseudo: p.pseudo || "",
+    team: p.team ?? null,
+    score: Number(p.score ?? 0),
+    classement: Number(p.rank ?? p.classement ?? 0),
+    lives: Number(p.lives ?? 0),
+    streak: Number(p.streak ?? 0),
+    eliminated: Boolean(p.eliminated),
+    lastAnsweredIndex: p.lastAnsweredIndex ?? -1,
+    lastAnswerCorrect: Boolean(p.lastAnswerCorrect),
+    answersCount: Number(p.answersCount ?? 0)
+  }));
+}
+
+async function writeBoardDoc(pin, questionIndex) {
+  await setDoc(doc(db, "sessions", pin, "meta", "board"), {
+    updatedAtIndex: Number(questionIndex),
+    players: buildPublicBoardPlayers()
+  });
+}
+
 function renderSessionState(pin, session) {
   applyTheme(session.theme || "default");
   el.pinBadge.textContent = `PIN : ${pin}`;
@@ -638,12 +683,15 @@ function renderSessionState(pin, session) {
   el.statusBadge.textContent = session.status;
   [el.setupPanel, el.lobbyPanel, el.livePanel, el.finishPanel].forEach((p) => p.classList.add("hidden"));
 
+  const qs = getSessionQuestions();
+  const total = qs.length || Number(session.questionsCount || 0);
+
   if (session.status === "lobby") {
     el.btnStopQuiz?.classList.remove("hidden");
     el.btnEndPodium?.classList.add("hidden");
     el.lobbyPanel.classList.remove("hidden");
     el.lobbyPin.textContent = pin;
-    el.lobbyMeta.textContent = `Mode : ${session.gameMode} • ${session.selectedQuestions.length} questions`;
+    el.lobbyMeta.textContent = `Mode : ${session.gameMode} • ${total} questions`;
     return;
   }
   if (session.status === "question" || session.status === "reveal") {
@@ -651,8 +699,8 @@ function renderSessionState(pin, session) {
     el.btnEndPodium?.classList.remove("hidden");
     el.livePanel.classList.remove("hidden");
     const idx = session.currentIndex;
-    const question = session.selectedQuestions[idx];
-    const total = session.selectedQuestions.length;
+    const question = qs[idx];
+    if (!question) return;
     attachAnswersListenerForQuestion(pin, idx);
     el.qCounter.textContent = `Question ${idx + 1} / ${total}`;
     el.qBankTag.textContent = question.sourceBankTitle || question.sourceBankId || "";
@@ -748,8 +796,8 @@ function normalizeStoredAnswer(question, answer) {
 async function applyScoresBatchAndReveal(pin, session, questionIndex, question) {
   if (state.batchAppliedForIndex === questionIndex) return;
   state.batchAppliedForIndex = questionIndex;
-  const batch = writeBatch(db);
-  const modeConfig = { ...(session.modeConfig || {}), questionIndex, totalQuestions: session.selectedQuestions.length };
+  const qs = getSessionQuestions();
+  const modeConfig = { ...(session.modeConfig || {}), questionIndex, totalQuestions: qs.length };
 
   const rawEvaluations = state.players.map((player) => {
     const answer = normalizeStoredAnswer(question, state.currentAnswers.get(player.uid) || null);
@@ -759,47 +807,43 @@ async function applyScoresBatchAndReveal(pin, session, questionIndex, question) 
   const pooledEvaluations = applyPoolDistribution(rawEvaluations, {
     mode: session.gameMode,
     question,
-    questions: session.selectedQuestions || [],
+    questions: qs,
     modeConfig
   });
 
   const evaluations = applyTieBreak(pooledEvaluations, { tieBonus: Number(modeConfig.tieBonus ?? 0) });
 
-  // Calcul du classement après cette question (gère les égalités : 1, 1, 3)
-  const projectedPlayers = state.players.map((player) => {
-    const ev = evaluations.find((e) => e.uid === player.uid);
+  // Mise à jour en mémoire (0 écriture N×players dans Firestore)
+  const evalByUid = new Map(evaluations.map((e) => [e.uid, e]));
+  state.players = state.players.map((player) => {
+    const ev = evalByUid.get(player.uid);
     if (!ev) return player;
-    return {
+    const next = {
       ...player,
       score: Number(ev.score ?? player.score ?? 0),
+      lives: Number(ev.lives ?? player.lives ?? 0),
+      streak: Number(ev.streak ?? 0),
       eliminated: Boolean(ev.eliminated),
-      totalElapsedMs: Number(ev.totalElapsedMs ?? player.totalElapsedMs ?? 0),
-      streak: Number(ev.streak ?? player.streak ?? 0)
-    };
-  });
-  const rankedAfter = computeLeaderboard(projectedPlayers);
-  const rankByUid = new Map(rankedAfter.map((p) => [p.uid, p.rank]));
-
-  for (const update of evaluations) {
-    if (!update.uid) continue;
-    const playerUpdate = {
-      score: increment(Number(update.pointsEarned ?? 0)),
-      classement: Number(rankByUid.get(update.uid) ?? 0),
-      lives: Number(update.lives ?? 0),
-      streak: Number(update.streak ?? 0),
-      eliminated: Boolean(update.eliminated),
       lastAnsweredIndex: Number(questionIndex),
-      lastAnswerCorrect: Boolean(update.isCorrect),
-      answersCount: Number(update.answersCount ?? 0),
-      avgResponseMs: Number(update.avgResponseMs ?? 0),
-      totalElapsedMs: Number(update.totalElapsedMs ?? 0)
+      lastAnswerCorrect: Boolean(ev.isCorrect),
+      answersCount: Number(ev.answersCount ?? player.answersCount ?? 0),
+      avgResponseMs: Number(ev.avgResponseMs ?? player.avgResponseMs ?? 0),
+      totalElapsedMs: Number(ev.totalElapsedMs ?? player.totalElapsedMs ?? 0)
     };
-    if (update.newlyEliminated) {
-      playerUpdate.eliminatedAtIndex = Number(questionIndex);
-    }
-    batch.update(doc(db, "sessions", pin, "players", update.uid), playerUpdate);
-  }
+    if (ev.newlyEliminated) next.eliminatedAtIndex = Number(questionIndex);
+    return next;
+  });
 
+  const rankedAfter = computeLeaderboard(state.players);
+  const rankByUid = new Map(rankedAfter.map((p) => [p.uid, p.rank]));
+  state.players = state.players.map((p) => ({ ...p, classement: Number(rankByUid.get(p.uid) ?? 0) }));
+
+  // 2 écritures seulement au reveal : meta/board (sans e-mail) + sessions/{pin}
+  const batch = writeBatch(db);
+  batch.set(doc(db, "sessions", pin, "meta", "board"), {
+    updatedAtIndex: Number(questionIndex),
+    players: buildPublicBoardPlayers()
+  });
   batch.update(doc(db, "sessions", pin), {
     status: "reveal",
     revealedAt: serverTimestamp()
@@ -807,6 +851,7 @@ async function applyScoresBatchAndReveal(pin, session, questionIndex, question) 
 
   try {
     await batch.commit();
+    renderLeaderboards();
   } catch (err) {
     state.batchAppliedForIndex = -1;
     console.error("[Scoring/Batch]", err?.code || "unknown", err);
@@ -816,7 +861,7 @@ async function applyScoresBatchAndReveal(pin, session, questionIndex, question) 
 
 async function startQuestion(index) {
   if (!state.pin || !state.session) return;
-  const question = state.session.selectedQuestions[index];
+  const question = getSessionQuestions()[index];
   if (!question) return;
   const baseTimerSec = Number(question.timerSec || 20);
   const reductionPct = Number(state.session.modeConfig?.timerReductionPct || 0);
@@ -825,12 +870,12 @@ async function startQuestion(index) {
     : baseTimerSec;
   const startingScore = Number(state.session.modeConfig?.startingScore ?? 0);
   if (index === 0 && startingScore > 0 && state.players.length > 0) {
+    state.players = state.players.map((p) => (p.score ?? 0) === 0 ? { ...p, score: startingScore } : p);
     const batch = writeBatch(db);
-    for (const p of state.players) {
-      if ((p.score ?? 0) === 0) {
-        batch.update(doc(db, "sessions", state.pin, "players", p.uid), { score: increment(startingScore) });
-      }
-    }
+    batch.set(doc(db, "sessions", state.pin, "meta", "board"), {
+      updatedAtIndex: -1,
+      players: buildPublicBoardPlayers()
+    });
     batch.update(doc(db, "sessions", state.pin), {
       status: "question", currentIndex: index, timerSec: effectiveTimerSec, questionStartedAt: serverTimestamp()
     });
@@ -844,7 +889,7 @@ async function startQuestion(index) {
 async function triggerReveal() {
   if (!state.pin || !state.session || state.session.status !== "question") return;
   const idx = state.session.currentIndex;
-  const question = state.session.selectedQuestions?.[idx];
+  const question = getSessionQuestions()[idx];
   if (!question) return;
   await applyScoresBatchAndReveal(state.pin, state.session, idx, question);
 }
@@ -1011,6 +1056,7 @@ function resetToSetup() {
   cleanupListeners();
   state.pin = null;
   state.session = null;
+  state.selectedQuestions = [];
   state.players = [];
   state.batchAppliedForIndex = -1;
   el.pinBadge.classList.add("hidden");

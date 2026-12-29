@@ -8,7 +8,7 @@ const db = getFirestore(app);
 const STORAGE_KEY = "quiz_classe_v1_session";
 
 const state = {
-  user: null, pin: null, session: null, player: null, unsubSession: null, unsubPlayer: null,
+  user: null, pin: null, session: null, quizQuestions: [], player: null, unsubSession: null, unsubPlayer: null, unsubBoard: null,
   timerInterval: null, questionStartPerf: 0, questionAcceptingAnswers: false,
   hasSubmittedCurrent: false, submittedQuestionIndex: -1,
   lastScoreBeforeReveal: 0, lastLivesBeforeReveal: 0, lateJoinWaitingNext: false
@@ -73,8 +73,8 @@ function normalizePseudo(raw) {
 function saveSessionStorage(pin, pseudo) { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ pin, pseudo })); }
 function clearSessionStorage() { sessionStorage.removeItem(STORAGE_KEY); }
 function cleanupListeners() {
-  state.unsubSession?.(); state.unsubPlayer?.();
-  state.unsubSession = state.unsubPlayer = null;
+  state.unsubSession?.(); state.unsubPlayer?.(); state.unsubBoard?.();
+  state.unsubSession = state.unsubPlayer = state.unsubBoard = null;
   clearInterval(state.timerInterval); state.timerInterval = null;
 }
 function setActiveScreen(name) {
@@ -167,19 +167,38 @@ async function joinSession(pin, rawPseudo, { isReconnect = false } = {}) {
   }
 }
 
-function attachListeners(pin) {
+async function attachListeners(pin) {
   cleanupListeners();
+  try {
+    const quizSnap = await getDoc(doc(db, "sessions", pin, "meta", "quiz"));
+    state.quizQuestions = quizSnap.exists() ? (quizSnap.data().selectedQuestions || []) : [];
+  } catch {
+    state.quizQuestions = [];
+  }
   state.unsubPlayer = onSnapshot(doc(db, "sessions", pin, "players", state.user.uid), (snap) => {
     if (!snap.exists()) {
       cleanupListeners(); clearSessionStorage(); state.pin = null; state.player = null;
       renderHud(); setActiveScreen("join"); showError("Vous avez été retiré de la session."); return;
     }
-    state.player = snap.data();
+    const base = snap.data();
+    state.player = state.player ? { ...base, ...state.player, pseudo: base.pseudo, team: base.team ?? null } : base;
     renderHud();
+  });
+  state.unsubBoard = onSnapshot(doc(db, "sessions", pin, "meta", "board"), (snap) => {
+    if (!snap.exists()) return;
+    const players = snap.data().players || [];
+    const mine = players.find((p) => p.uid === state.user.uid);
+    if (mine) {
+      state.player = { ...(state.player || {}), ...mine };
+      renderHud();
+    }
   });
   state.unsubSession = onSnapshot(doc(db, "sessions", pin), (snap) => {
     if (!snap.exists()) return;
     state.session = snap.data();
+    if (state.quizQuestions.length === 0 && Array.isArray(state.session.selectedQuestions)) {
+      state.quizQuestions = state.session.selectedQuestions;
+    }
     renderHud();
     handleSessionUpdate(state.session);
   });
@@ -203,7 +222,8 @@ function handleSessionUpdate(session) {
     setActiveScreen("end"); return;
   }
   const idx = session.currentIndex;
-  const question = session.selectedQuestions?.[idx];
+  const qs = state.quizQuestions.length > 0 ? state.quizQuestions : (session.selectedQuestions || []);
+  const question = qs[idx];
   if (!question) return;
   if (state.lateJoinWaitingNext && session.status === "question") {
     el.waitingText.textContent = "Partie en cours : vous entrerez à la question suivante.";
@@ -211,7 +231,7 @@ function handleSessionUpdate(session) {
   }
   state.lateJoinWaitingNext = false;
   setActiveScreen("play");
-  el.qIndex.textContent = `Question ${idx + 1} / ${session.selectedQuestions.length}`;
+  el.qIndex.textContent = `Question ${idx + 1} / ${qs.length}`;
   el.qPrompt.textContent = question.prompt;
 
   if (state.submittedQuestionIndex !== idx) {
@@ -354,7 +374,8 @@ async function submitAnswer(e) {
   e.preventDefault(); clearError();
   if (!state.pin || !state.session || state.session.status !== "question" || state.hasSubmittedCurrent || !state.questionAcceptingAnswers) return;
   const idx = state.session.currentIndex;
-  const question = state.session.selectedQuestions[idx];
+  const qs = state.quizQuestions.length > 0 ? state.quizQuestions : (state.session.selectedQuestions || []);
+  const question = qs[idx];
   const value = collectAnswerValue(question);
   // Firestore rejette les tableaux imbriqués : on stocke les appariements sous forme plate "left:right".
   const storedValue = question.type === "matching" && Array.isArray(value)
