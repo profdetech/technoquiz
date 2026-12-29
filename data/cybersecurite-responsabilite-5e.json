@@ -1,0 +1,618 @@
+{
+  "bankId": "cybersecurite-responsabilite-5e",
+  "title": "Cybersécurité et responsabilité numérique (5ème)",
+  "defaultTimerSec": 25,
+  "defaultPoints": 1000,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "qcm_single",
+      "prompt": "Parmi ces mots de passe, lequel est le plus robuste pour protéger un compte ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["cybersecurite", "motdepasse"],
+      "options": [
+        "T7!mP#9vK2xQ",
+        "azerty123",
+        "lucas2014",
+        "motdepasse"
+      ],
+      "answer": 0,
+      "explanation": "Un mot de passe robuste est long (au moins 12 caractères) et mélange majuscules, minuscules, chiffres et caractères spéciaux, sans information personnelle."
+    },
+    {
+      "id": "q2",
+      "type": "qcm_multi",
+      "prompt": "Quelles sont les bonnes pratiques à adopter pour gérer ses mots de passe ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "facile",
+      "tags": ["cybersecurite", "motdepasse"],
+      "options": [
+        "Utiliser un mot de passe différent pour chaque site ou service",
+        "Ne jamais communiquer son mot de passe à ses amis",
+        "Utiliser un gestionnaire de mots de passe fiable",
+        "Écrire tous ses mots de passe sur un post-it collé à l'écran"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "Un mot de passe unique par service, gardé secret (ou stocké dans un gestionnaire sécurisé), évite qu'un piratage ne compromette tous tes comptes."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "prompt": "Utiliser le même mot de passe sur tous ses comptes (messagerie, jeux, réseaux sociaux) est une bonne pratique car on risque moins de l'oublier.",
+      "timerSec": 15,
+      "points": 800,
+      "difficulty": "facile",
+      "tags": ["cybersecurite", "motdepasse"],
+      "answer": false,
+      "explanation": "Si un seul site est piraté, les pirates peuvent immédiatement accéder à tous tes autres comptes qui utilisent le même mot de passe."
+    },
+    {
+      "id": "q4",
+      "type": "qcm_single",
+      "prompt": "Qu'est-ce que l'hameçonnage (ou « phishing ») ?",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["cybersecurite", "hameconnage", "phishing"],
+      "options": [
+        "Une arnaque par mail ou SMS qui imite un organisme officiel pour voler des mots de passe ou des données bancaires",
+        "Une technique pour réparer un câble réseau cassé",
+        "Un logiciel officiel pour accélérer la connexion Wi-Fi",
+        "Un jeu vidéo de pêche en ligne"
+      ],
+      "answer": 0,
+      "explanation": "L'hameçonnage (phishing) consiste à se faire passer pour un service connu (banque, livraison, jeu) afin de piéger l'utilisateur et voler ses identifiants."
+    },
+    {
+      "id": "q5",
+      "type": "qcm_multi",
+      "prompt": "Tu reçois un e-mail t'annonçant que tu as gagné un smartphone gratuit si tu cliques sur un lien et entres ton mot de passe. Quels indices montrent qu'il s'agit probablement d'un hameçonnage ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "facile",
+      "tags": ["cybersecurite", "hameconnage"],
+      "options": [
+        "Une offre trop belle pour être vraie et un ton très urgent",
+        "Une adresse d'expéditeur étrange qui ne correspond pas au site officiel",
+        "La demande de ton mot de passe ou de tes coordonnées bancaires",
+        "Le fait que l'e-mail soit arrivé un mardi"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "L'urgence, les promesses irréalistes, une adresse d'expéditeur douteuse et la demande de mots de passe sont des signes classiques de phishing."
+    },
+    {
+      "id": "q6",
+      "type": "fill_blank",
+      "prompt": "Pour vérifier que la connexion vers un site web est chiffrée, l'adresse doit commencer par ___ (et non simplement http).",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["cybersecurite", "navigation", "web"],
+      "acceptedAnswers": ["https", "https://"],
+      "explanation": "Le « s » de HTTPS signifie « Secure » : les données échangées entre ton navigateur et le site sont chiffrées."
+    },
+    {
+      "id": "q7",
+      "type": "qcm_single",
+      "prompt": "Pourquoi est-il important d'effectuer régulièrement les mises à jour de son smartphone ou de son ordinateur ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["cybersecurite", "miseajour"],
+      "options": [
+        "Pour corriger des failles de sécurité qui pourraient être exploitées par des pirates",
+        "Uniquement pour changer la couleur des icônes",
+        "Pour effacer toutes les photos enregistrées",
+        "Pour empêcher l'appareil de se connecter à Internet"
+      ],
+      "answer": 0,
+      "explanation": "Les mises à jour du système et des applications corrigent les failles de sécurité découvertes et protègent contre les virus récents."
+    },
+    {
+      "id": "q8",
+      "type": "short_text",
+      "prompt": "Comment appelle-t-on le programme chargé de détecter, bloquer et supprimer les logiciels malveillants sur un ordinateur ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["cybersecurite", "virus", "protection"],
+      "acceptedAnswers": ["antivirus", "un antivirus", "anti-virus", "anti virus"],
+      "explanation": "Un antivirus analyse les fichiers et bloque les programmes malveillants (virus, chevaux de Troie, rançongiciels)."
+    },
+    {
+      "id": "q9",
+      "type": "qcm_single",
+      "prompt": "Qu'est-ce que la double authentification (ou 2FA) ?",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["cybersecurite", "authentification"],
+      "options": [
+        "Une sécurité qui demande deux preuves pour se connecter (par exemple un mot de passe + un code reçu sur son téléphone)",
+        "Le fait de taper son mot de passe deux fois de suite",
+        "Le fait de créer deux comptes différents sur le même réseau social",
+        "Une méthode pour se connecter sans aucun mot de passe"
+      ],
+      "answer": 0,
+      "explanation": "La double authentification protège ton compte même si quelqu'un vole ton mot de passe, car il lui manque le second facteur (code SMS, application d'authentification)."
+    },
+    {
+      "id": "q10",
+      "type": "true_false",
+      "prompt": "Sur un Wi-Fi public ouvert (gare, café, centre commercial), il est déconseillé de saisir des mots de passe importants ou des coordonnées bancaires.",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["cybersecurite", "wifi", "navigation"],
+      "answer": true,
+      "explanation": "Les réseaux Wi-Fi publics sont souvent peu sécurisés : des personnes malveillantes peuvent tenter d'intercepter les données qui y circulent."
+    },
+    {
+      "id": "q11",
+      "type": "qcm_single",
+      "prompt": "Qu'est-ce qu'un rançongiciel (ransomware) ?",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["cybersecurite", "malware"],
+      "options": [
+        "Un logiciel malveillant qui bloque ou chiffre tes fichiers et réclame de l'argent pour les débloquer",
+        "Un logiciel gratuit pour retoucher des photos",
+        "Un outil qui sauvegarde automatiquement tes devoirs",
+        "Une publicité qui s'affiche en bas d'un site d'actualités"
+      ],
+      "answer": 0,
+      "explanation": "Un rançongiciel chiffre les données de la victime et exige une rançon. La meilleure protection consiste à faire des sauvegardes régulières sur un support externe."
+    },
+    {
+      "id": "q12",
+      "type": "qcm_single",
+      "prompt": "Quelle est la meilleure façon de ne pas perdre ses documents importants en cas de panne, de vol ou d'attaque par rançongiciel ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["cybersecurite", "sauvegarde"],
+      "options": [
+        "Faire des sauvegardes régulières sur un support externe déconnecté (disque dur, clé USB) ou un cloud sécurisé",
+        "Renommer tous ses fichiers avec des majuscules",
+        "Ne jamais éteindre son ordinateur",
+        "Envoyer tous ses fichiers sur un forum public"
+      ],
+      "answer": 0,
+      "explanation": "Avoir une copie de sauvegarde séparée de l'ordinateur principal permet de récupérer ses données même si l'appareil est bloqué ou perdu."
+    },
+    {
+      "id": "q13",
+      "type": "true_false",
+      "prompt": "Il est sans danger de brancher sur son ordinateur une clé USB trouvée par terre dans la rue pour voir ce qu'elle contient.",
+      "timerSec": 15,
+      "points": 800,
+      "difficulty": "facile",
+      "tags": ["cybersecurite", "usb", "virus"],
+      "answer": false,
+      "explanation": "Une clé USB inconnue peut contenir un logiciel malveillant conçu pour infecter automatiquement l'ordinateur dès qu'elle est branchée."
+    },
+    {
+      "id": "q14",
+      "type": "numeric",
+      "prompt": "Selon les recommandations actuelles de cybersécurité (CNIL / ANSSI), quel est le nombre minimum de caractères conseillé pour un mot de passe standard composé de 4 types de caractères (majuscules, minuscules, chiffres, symboles) ?",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["cybersecurite", "motdepasse"],
+      "answer": 12,
+      "tolerance": 0,
+      "unit": "caractères",
+      "explanation": "Il est recommandé d'utiliser au moins 12 caractères variés pour résister aux attaques par force brute."
+    },
+    {
+      "id": "q15",
+      "type": "qcm_single",
+      "prompt": "Lorsque tu finis d'utiliser un ordinateur partagé au CDI ou en salle informatique, quel réflexe de cybersécurité dois-tu avoir ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["cybersecurite", "session", "bonusage"],
+      "options": [
+        "Te déconnecter de tes comptes (ENT, messagerie) et fermer ta session",
+        "Laisser ta session ouverte pour l'élève suivant",
+        "Enregistrer ton mot de passe dans le navigateur du collège",
+        "Débrancher l'écran sans fermer les logiciels"
+      ],
+      "answer": 0,
+      "explanation": "Se déconnecter et fermer sa session empêche l'utilisateur suivant d'accéder à tes fichiers, tes messages ou d'usurper ton compte."
+    },
+    {
+      "id": "q16",
+      "type": "matching",
+      "prompt": "Associe chaque menace informatique à la bonne pratique qui permet de s'en protéger.",
+      "timerSec": 35,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["cybersecurite", "protection"],
+      "left": [
+        "Hameçonnage (phishing)",
+        "Vol de mot de passe",
+        "Rançongiciel (fichiers bloqués)",
+        "Faille dans un logiciel"
+      ],
+      "right": [
+        "Activer la double authentification",
+        "Faire des sauvegardes externes régulières",
+        "Effectuer les mises à jour de sécurité",
+        "Vérifier l'expéditeur et ne pas cliquer sur un lien suspect"
+      ],
+      "pairs": [
+        { "leftIndex": 0, "rightIndex": 3 },
+        { "leftIndex": 1, "rightIndex": 0 },
+        { "leftIndex": 2, "rightIndex": 1 },
+        { "leftIndex": 3, "rightIndex": 2 }
+      ],
+      "explanation": "À chaque risque numérique correspond un geste simple de prévention : vigilance sur les liens, 2FA, sauvegardes et mises à jour."
+    },
+    {
+      "id": "q17",
+      "type": "qcm_single",
+      "prompt": "Où faut-il télécharger ses applications sur smartphone pour limiter les risques de logiciels malveillants ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["cybersecurite", "applications"],
+      "options": [
+        "Uniquement sur les boutiques officielles (Google Play, App Store) en vérifiant les avis et les permissions",
+        "Sur n'importe quel lien trouvé dans les commentaires d'une vidéo",
+        "Dans les pièces jointes d'e-mails d'inconnus",
+        "Sur des sites qui promettent des jeux payants gratuits"
+      ],
+      "answer": 0,
+      "explanation": "Les boutiques officielles contrôlent les applications proposées. Les sites de téléchargement illégaux cachent très souvent des virus."
+    },
+    {
+      "id": "q18",
+      "type": "ordering",
+      "prompt": "Remets dans l'ordre les bons réflexes si tu penses avoir cliqué sur un lien d'hameçonnage et saisi ton mot de passe.",
+      "timerSec": 35,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["cybersecurite", "hameconnage", "reaction"],
+      "items": [
+        "Fermer immédiatement la page suspecte",
+        "Changer tout de suite le mot de passe du compte concerné (et des autres sites où il était utilisé)",
+        "Activer la double authentification si elle ne l'est pas encore",
+        "Prévenir un adulte de confiance (parents, professeur) et signaler le message"
+      ],
+      "answer": [0, 1, 2, 3],
+      "explanation": "En cas d'erreur, il faut agir vite : quitter la page, changer immédiatement le mot de passe compromis, renforcer le compte et prévenir un adulte."
+    },
+    {
+      "id": "q19",
+      "type": "fill_blank",
+      "prompt": "Avant d'installer une application gratuite sur son téléphone, il faut vérifier les ___ qu'elle demande (accès aux contacts, au micro, à la position GPS).",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["cybersecurite", "vieprivee", "applications"],
+      "acceptedAnswers": ["permissions", "autorisations"],
+      "explanation": "Une application de lampe torche n'a aucune raison de demander l'accès à tes contacts ou à ta géolocalisation."
+    },
+    {
+      "id": "q20",
+      "type": "true_false",
+      "prompt": "Si un site web affiche « https:// », cela garantit à 100 % que ce n'est pas un site d'arnaque ou d'hameçonnage.",
+      "timerSec": 20,
+      "points": 1200,
+      "difficulty": "difficile",
+      "tags": ["cybersecurite", "navigation", "hameconnage"],
+      "answer": false,
+      "explanation": "HTTPS garantit que la connexion est chiffrée, mais des pirates créent aussi de faux sites en HTTPS. Il faut toujours vérifier le nom de domaine exact."
+    },
+    {
+      "id": "q21",
+      "type": "qcm_single",
+      "prompt": "Qu'est-ce qu'une donnée personnelle ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["donneespersonnelles", "vieprivee"],
+      "options": [
+        "Toute information qui permet d'identifier directement ou indirectement une personne physique (nom, photo, adresse, numéro de téléphone)",
+        "Uniquement le numéro de carte bancaire d'un adulte",
+        "La météo du jour dans une région",
+        "Le nom d'un personnage de dessin animé"
+      ],
+      "answer": 0,
+      "explanation": "Une donnée personnelle est toute information se rapportant à une personne identifiable : nom, prénom, photo, adresse IP, numéro de téléphone, localisation..."
+    },
+    {
+      "id": "q22",
+      "type": "qcm_multi",
+      "prompt": "Parmi ces informations, lesquelles sont des données personnelles ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "facile",
+      "tags": ["donneespersonnelles", "vieprivee"],
+      "options": [
+        "Ta photo de visage",
+        "Ton adresse postale et ton numéro de téléphone",
+        "Ta géolocalisation en temps réel",
+        "La hauteur de la tour Eiffel"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "La photo, l'adresse, le téléphone et la géolocalisation permettent d'identifier ou de localiser une personne : ce sont des données personnelles."
+    },
+    {
+      "id": "q23",
+      "type": "short_text",
+      "prompt": "Quel est le sigle de l'autorité française chargée de veiller à la protection des données personnelles et de la vie privée ?",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["donneespersonnelles", "cnil", "loi"],
+      "acceptedAnswers": ["cnil", "la cnil"],
+      "explanation": "La CNIL (Commission Nationale de l'Informatique et des Libertés) protège les données personnelles en France."
+    },
+    {
+      "id": "q24",
+      "type": "qcm_single",
+      "prompt": "Que signifie le « droit à l'image » ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["vieprivee", "droitimage", "responsabilite"],
+      "options": [
+        "Toute personne peut autoriser ou refuser qu'on publie une photo ou une vidéo où elle est reconnaissable",
+        "Tout le monde a le droit de publier n'importe quelle photo prise dans la rue sans demander",
+        "Il est interdit de prendre des photos avec un smartphone",
+        "Seuls les photographes professionnels ont le droit de poster sur Internet"
+      ],
+      "answer": 0,
+      "explanation": "Publier la photo ou la vidéo d'une personne reconnaissable sans son accord (et celui de ses parents si elle est mineure) est une atteinte au droit à l'image."
+    },
+    {
+      "id": "q25",
+      "type": "true_false",
+      "prompt": "Si un camarade est pris en photo en train de faire une grimace au collège, j'ai le droit de poster cette photo sur un réseau social sans lui demander son accord si c'est juste pour rigoler.",
+      "timerSec": 15,
+      "points": 800,
+      "difficulty": "facile",
+      "tags": ["vieprivee", "droitimage", "cyberviolence"],
+      "answer": false,
+      "explanation": "Même « pour rigoler », diffuser l'image de quelqu'un sans son consentement est interdit par la loi (atteinte au droit à l'image et à la vie privée)."
+    },
+    {
+      "id": "q26",
+      "type": "qcm_single",
+      "prompt": "Qu'est-ce que l'usurpation d'identité numérique ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["usurpation", "responsabilite", "loi"],
+      "options": [
+        "Le fait d'utiliser le nom, la photo ou le compte d'une autre personne sans son accord pour se faire passer pour elle",
+        "Le fait de choisir un pseudonyme inventé dans un jeu vidéo",
+        "Le fait de changer sa propre photo de profil",
+        "Le fait d'oublier son identifiant ENT"
+      ],
+      "answer": 0,
+      "explanation": "Créer un faux compte au nom d'un camarade ou d'un professeur pour poster des messages à sa place est une usurpation d'identité, punie par la loi."
+    },
+    {
+      "id": "q27",
+      "type": "true_false",
+      "prompt": "L'usurpation d'identité en ligne est un délit puni par la loi en France, même si l'auteur utilise un faux compte anonyme.",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["usurpation", "loi", "responsabilite"],
+      "answer": true,
+      "explanation": "L'usurpation d'identité est un délit (jusqu'à 1 an de prison et 15 000 € d'amende). La police peut retrouver l'auteur derrière un pseudonyme."
+    },
+    {
+      "id": "q28",
+      "type": "qcm_single",
+      "prompt": "Qu'est-ce que le cyberharcèlement ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["cyberviolence", "cyberharcelement"],
+      "options": [
+        "Des actes malveillants répétés (insultes, moqueries, rumeurs, menaces, partage de photos humiliantes) menés via des outils numériques",
+        "Le fait de perdre une partie de jeu vidéo en ligne",
+        "Un désaccord poli entre deux personnes sur un forum",
+        "Une panne de connexion Internet pendant un devoir"
+      ],
+      "answer": 0,
+      "explanation": "Le cyberharcèlement se caractérise par des violences psychologiques en ligne répétées (ou menées en meute par plusieurs personnes) qui dégradent les conditions de vie de la victime."
+    },
+    {
+      "id": "q29",
+      "type": "numeric",
+      "prompt": "En France, quel est le numéro national gratuit, anonyme et confidentiel à appeler si l'on est victime ou témoin de harcèlement ou de cyberharcèlement ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["cyberviolence", "aide", "3018"],
+      "answer": 3018,
+      "tolerance": 0,
+      "unit": "",
+      "explanation": "Le 3018 est le numéro national gratuit et confidentiel contre le harcèlement et les violences numériques (aussi accessible via l'application 3018)."
+    },
+    {
+      "id": "q30",
+      "type": "qcm_single",
+      "prompt": "Sur un groupe de messagerie, plusieurs élèves insultent un camarade. Un autre élève ne dit rien mais « like » les insultes et transfère les messages à d'autres classes. Quelle est sa responsabilité ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["cyberviolence", "responsabilite", "loi"],
+      "options": [
+        "Il participe au cyberharcèlement et peut être tenu responsable (complice / coauteur)",
+        "Il n'a aucune responsabilité puisqu'il n'a pas écrit les insultes lui-même",
+        "C'est uniquement la faute de l'application de messagerie",
+        "Il ne risque rien tant qu'il supprime le message le lendemain"
+      ],
+      "answer": 0,
+      "explanation": "Liker, commenter pour se moquer ou repartager un contenu malveillant amplifie la violence et engage la responsabilité de celui qui relaie."
+    },
+    {
+      "id": "q31",
+      "type": "true_false",
+      "prompt": "Sur Internet, utiliser un pseudonyme garantit un anonymat total : la justice ne peut jamais retrouver qui a publié une menace ou une insulte.",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["responsabilite", "anonymat", "loi"],
+      "answer": false,
+      "explanation": "L'anonymat sur Internet n'est pas absolu : sur réquisition judiciaire, les enquêteurs peuvent remonter à l'adresse IP et identifier l'auteur d'une infraction."
+    },
+    {
+      "id": "q32",
+      "type": "qcm_multi",
+      "prompt": "Tu es témoin de cyberharcèlement envers un camarade sur un réseau social. Quelles sont les bonnes réactions à avoir ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "facile",
+      "tags": ["cyberviolence", "responsabilite", "reaction"],
+      "options": [
+        "Ne pas liker ni partager les messages malveillants",
+        "Faire des captures d'écran pour conserver des preuves",
+        "Signaler le contenu sur la plateforme et prévenir un adulte de confiance (parents, CPE, professeur) ou le 3018",
+        "Insulter les harceleurs en retour pour se venger"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "Ne pas relayer, conserver des preuves, signaler et alerter un adulte ou le 3018 sont les bons réflexes. Répondre par des insultes aggrave la situation."
+    },
+    {
+      "id": "q33",
+      "type": "fill_blank",
+      "prompt": "L'ensemble des traces qu'une personne laisse sur Internet (profils, photos, commentaires, mentions j'aime) forme son ___ numérique.",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["vieprivee", "identite", "vocabulaire"],
+      "acceptedAnswers": ["identite", "empreinte"],
+      "explanation": "L'identité numérique (ou empreinte numérique) regroupe tout ce qui nous concerne en ligne et construit notre réputation."
+    },
+    {
+      "id": "q34",
+      "type": "qcm_single",
+      "prompt": "Qu'est-ce que le « doxxing » ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "difficile",
+      "tags": ["cyberviolence", "vieprivee", "donneespersonnelles"],
+      "options": [
+        "Le fait de rechercher et diffuser publiquement les informations privées de quelqu'un (adresse, téléphone, collège) pour lui nuire",
+        "Le fait de sauvegarder ses documents scolaires dans un dossier",
+        "Le fait de bloquer un utilisateur indésirable sur un réseau social",
+        "Le fait de mettre son compte en mode privé"
+      ],
+      "answer": 0,
+      "explanation": "Le doxxing est une atteinte grave à la vie privée qui expose la victime à des risques dans la vie réelle ; c'est sévèrement puni par la loi."
+    },
+    {
+      "id": "q35",
+      "type": "matching",
+      "prompt": "Associe chaque dérive numérique à son exemple concret.",
+      "timerSec": 35,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["cyberviolence", "usurpation", "vieprivee", "donneespersonnelles"],
+      "left": [
+        "Usurpation d'identité",
+        "Atteinte au droit à l'image",
+        "Cyberharcèlement",
+        "Atteinte aux données personnelles"
+      ],
+      "right": [
+        "Envoyer des insultes tous les soirs à un élève sur plusieurs réseaux",
+        "Publier le numéro de téléphone et l'adresse d'un camarade sur un forum public",
+        "Créer un faux compte avec le nom et la photo d'un professeur",
+        "Poster une vidéo d'un camarade sans son autorisation"
+      ],
+      "pairs": [
+        { "leftIndex": 0, "rightIndex": 2 },
+        { "leftIndex": 1, "rightIndex": 3 },
+        { "leftIndex": 2, "rightIndex": 0 },
+        { "leftIndex": 3, "rightIndex": 1 }
+      ],
+      "explanation": "Bien distinguer ces dérives permet de comprendre les droits de chacun et les limites fixées par la loi."
+    },
+    {
+      "id": "q36",
+      "type": "short_text",
+      "prompt": "Quel est le sigle du règlement européen qui protège les données personnelles des citoyens depuis 2018 ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "difficile",
+      "tags": ["donneespersonnelles", "rgpd", "loi"],
+      "acceptedAnswers": ["rgpd", "le rgpd"],
+      "explanation": "Le RGPD (Règlement Général sur la Protection des Données) encadre la collecte et l'utilisation des données personnelles en Europe."
+    },
+    {
+      "id": "q37",
+      "type": "qcm_single",
+      "prompt": "Pour mieux protéger sa vie privée sur un réseau social, quel réglage est le plus recommandé pour un collégien ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["vieprivee", "parametres", "bonusage"],
+      "options": [
+        "Passer son compte en mode privé, désactiver la géolocalisation et n'accepter que des personnes connues dans la vie réelle",
+        "Mettre son compte en mode public pour avoir un maximum d'abonnés inconnus",
+        "Indiquer son adresse exacte et le nom de son collège dans sa biographie",
+        "Partager en direct tous ses déplacements"
+      ],
+      "answer": 0,
+      "explanation": "Un compte privé sans géolocalisation limite fortement les risques de collecte de données, de harcèlement ou de mauvaises rencontres."
+    },
+    {
+      "id": "q38",
+      "type": "true_false",
+      "prompt": "Un mineur qui commet un acte de cyberharcèlement ou d'usurpation d'identité ne risque aucune sanction, ni au collège ni devant la justice.",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["responsabilite", "loi", "cyberviolence"],
+      "answer": false,
+      "explanation": "Un mineur peut être sanctionné par le collège (conseil de discipline) et poursuivi devant la justice des mineurs ; ses parents sont aussi civilement responsables des dommages causés."
+    },
+    {
+      "id": "q39",
+      "type": "ordering",
+      "prompt": "Remets dans l'ordre les étapes à suivre si tu es victime de cyberharcèlement.",
+      "timerSec": 35,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["cyberviolence", "reaction", "3018"],
+      "items": [
+        "Ne pas répondre aux provocations et ne pas supprimer les messages tout de suite",
+        "Faire des captures d'écran (avec dates et pseudos) pour garder des preuves",
+        "Bloquer les auteurs et signaler les contenus sur le réseau social",
+        "En parler rapidement à un adulte de confiance (parents, CPE, infirmier, professeur) ou contacter le 3018"
+      ],
+      "answer": [0, 1, 2, 3],
+      "explanation": "Conserver les preuves avant de bloquer et demander de l'aide sans rester seul est essentiel pour faire cesser le cyberharcèlement."
+    },
+    {
+      "id": "q40",
+      "type": "qcm_single",
+      "prompt": "Avant de publier une photo, un commentaire ou une vidéo en ligne, quelle règle simple résume le mieux la responsabilité numérique ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["responsabilite", "bonusage", "vieprivee"],
+      "options": [
+        "Réfléchir avant de publier : respecter les autres, vérifier leur accord et ne pas diffuser d'informations privées",
+        "Publier le plus vite possible sans relire",
+        "Tout poster en public tant que c'est sur son propre téléphone",
+        "Partager toutes les rumeurs reçues pour prévenir ses amis"
+      ],
+      "answer": 0,
+      "explanation": "Ce qui est publié en ligne peut être copié et rester visible longtemps : la prudence, le respect d'autrui et la vérification sont la base de la citoyenneté numérique."
+    }
+  ]
+}

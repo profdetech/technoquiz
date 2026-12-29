@@ -1,0 +1,638 @@
+{
+  "bankId": "reseau-local-5e",
+  "title": "Réseau local : composants, topologie et identification (5ème)",
+  "defaultTimerSec": 25,
+  "defaultPoints": 1000,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "qcm_single",
+      "prompt": "Qu'est-ce qu'un réseau local (LAN) ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["reseau", "lan", "definition"],
+      "options": [
+        "Un ensemble d'équipements informatiques reliés entre eux dans un lieu limité (maison, collège)",
+        "Uniquement un câble qui relie un écran à une unité centrale",
+        "Un logiciel utilisé pour dessiner des schémas sur ordinateur",
+        "Le réseau mondial qui relie tous les continents entre eux"
+      ],
+      "answer": 0,
+      "explanation": "Un réseau local (Local Area Network) relie des équipements informatiques dans une zone géographique restreinte, comme une salle de classe, un collège ou une maison."
+    },
+    {
+      "id": "q2",
+      "type": "qcm_multi",
+      "prompt": "Parmi ces équipements, lesquels sont des terminaux (postes clients) sur un réseau local ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "facile",
+      "tags": ["reseau", "terminaux", "composants"],
+      "options": [
+        "Un ordinateur portable",
+        "Une tablette tactile",
+        "Un câble Ethernet",
+        "Une imprimante réseau"
+      ],
+      "answer": [0, 1, 3],
+      "explanation": "Les terminaux sont les appareils situés aux extrémités du réseau qui envoient ou reçoivent des données (PC, tablettes, smartphones, imprimantes). Le câble est un support de liaison."
+    },
+    {
+      "id": "q3",
+      "type": "short_text",
+      "prompt": "Quel est le nom anglais, très utilisé en informatique, du commutateur réseau ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["reseau", "commutateur", "vocabulaire"],
+      "acceptedAnswers": ["switch", "un switch", "le switch"],
+      "explanation": "En informatique, un commutateur réseau est très souvent appelé un « switch »."
+    },
+    {
+      "id": "q4",
+      "type": "qcm_single",
+      "prompt": "Quel est le rôle principal d'un commutateur (switch) dans un réseau local ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["reseau", "commutateur", "composants"],
+      "options": [
+        "Relier plusieurs équipements entre eux et aiguiller les données vers le bon destinataire",
+        "Imprimer automatiquement les documents envoyés par les élèves",
+        "Remplacer la batterie des ordinateurs portables",
+        "Créer des pages web sans connexion"
+      ],
+      "answer": 0,
+      "explanation": "Le commutateur (switch) sert de point central pour connecter plusieurs terminaux en filaire et transmettre les données uniquement au destinataire concerné."
+    },
+    {
+      "id": "q5",
+      "type": "true_false",
+      "prompt": "Le Wi-Fi est une liaison filaire qui utilise des câbles en cuivre.",
+      "timerSec": 15,
+      "points": 800,
+      "difficulty": "facile",
+      "tags": ["reseau", "wifi", "liaisons"],
+      "answer": false,
+      "explanation": "Le Wi-Fi est une liaison sans fil qui transmet les données à l'aide d'ondes radio (électromagnétiques)."
+    },
+    {
+      "id": "q6",
+      "type": "fill_blank",
+      "prompt": "Le câble réseau en cuivre le plus courant pour relier un ordinateur à un commutateur possède une prise appelée ___.",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["reseau", "liaisons", "filaire"],
+      "acceptedAnswers": ["rj45", "rj-45", "rj 45", "ethernet"],
+      "explanation": "Les câbles Ethernet utilisés sur les réseaux locaux filaires se terminent par des connecteurs RJ45."
+    },
+    {
+      "id": "q7",
+      "type": "qcm_single",
+      "prompt": "Quel équipement permet à des tablettes ou des smartphones de se connecter en Wi-Fi au réseau local filaire du collège ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["reseau", "wifi", "composants"],
+      "options": [
+        "Une borne Wi-Fi (point d'accès)",
+        "Une souris sans fil",
+        "Un lecteur de carte SD",
+        "Un vidéoprojecteur"
+      ],
+      "answer": 0,
+      "explanation": "La borne Wi-Fi (ou point d'accès sans fil) relie les appareils sans fil au reste du réseau local filaire."
+    },
+    {
+      "id": "q8",
+      "type": "qcm_multi",
+      "prompt": "Quels sont des supports de liaison filaires utilisés dans un réseau local ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["reseau", "liaisons", "filaire"],
+      "options": [
+        "Le câble Ethernet (paires torsadées en cuivre)",
+        "La fibre optique",
+        "Les ondes radio Wi-Fi",
+        "Le Bluetooth"
+      ],
+      "answer": [0, 1],
+      "explanation": "Le câble Ethernet (signal électrique) et la fibre optique (signal lumineux) sont des liaisons filaires. Le Wi-Fi et le Bluetooth sont sans fil."
+    },
+    {
+      "id": "q9",
+      "type": "qcm_single",
+      "prompt": "Comment appelle-t-on l'organisation physique ou logique des connexions entre les équipements d'un réseau ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["reseau", "topologie", "vocabulaire"],
+      "options": [
+        "La topologie du réseau",
+        "La typographie du réseau",
+        "La chronologie du réseau",
+        "La météorologie du réseau"
+      ],
+      "answer": 0,
+      "explanation": "La topologie décrit la manière dont les équipements d'un réseau sont reliés entre eux (en étoile, en bus, en anneau, maillée)."
+    },
+    {
+      "id": "q10",
+      "type": "qcm_single",
+      "prompt": "Quelle est la topologie la plus utilisée aujourd'hui dans une salle informatique de collège où tous les PC sont reliés à un commutateur central ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["reseau", "topologie", "etoile"],
+      "options": [
+        "La topologie en étoile",
+        "La topologie en bus",
+        "La topologie en anneau",
+        "La topologie en spirale"
+      ],
+      "answer": 0,
+      "explanation": "Dans une topologie en étoile, chaque terminal est relié individuellement à un équipement central (le commutateur/switch)."
+    },
+    {
+      "id": "q11",
+      "type": "matching",
+      "prompt": "Associe chaque composant d'un réseau local à son rôle principal.",
+      "timerSec": 35,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["reseau", "composants"],
+      "left": [
+        "Terminal (PC, tablette)",
+        "Commutateur (switch)",
+        "Borne Wi-Fi",
+        "Serveur local"
+      ],
+      "right": [
+        "Stocke et partage des fichiers ou des services avec les utilisateurs",
+        "Permet la connexion sans fil au réseau local",
+        "Utilisé par l'humain pour envoyer ou recevoir des données",
+        "Relie plusieurs câbles réseau et dirige les données"
+      ],
+      "pairs": [
+        { "leftIndex": 0, "rightIndex": 2 },
+        { "leftIndex": 1, "rightIndex": 3 },
+        { "leftIndex": 2, "rightIndex": 1 },
+        { "leftIndex": 3, "rightIndex": 0 }
+      ],
+      "explanation": "Chaque élément du réseau local assure une fonction précise : utilisation (terminal), interconnexion filaire (switch), accès sans fil (borne Wi-Fi) et partage de ressources (serveur)."
+    },
+    {
+      "id": "q12",
+      "type": "true_false",
+      "prompt": "Dans une topologie en étoile, si le câble d'un seul ordinateur est débranché, tous les autres ordinateurs de la salle perdent immédiatement leur connexion au réseau.",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["reseau", "topologie", "etoile"],
+      "answer": false,
+      "explanation": "C'est l'un des grands avantages de la topologie en étoile : la panne d'un câble ou d'un terminal n'empêche pas les autres équipements de continuer à communiquer."
+    },
+    {
+      "id": "q13",
+      "type": "qcm_single",
+      "prompt": "Quel est le principal point faible d'une topologie en étoile ?",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["reseau", "topologie", "etoile"],
+      "options": [
+        "Si le commutateur central tombe en panne, plus aucun équipement ne peut communiquer",
+        "On ne peut y brancher que deux ordinateurs maximum",
+        "Il est impossible d'y ajouter une imprimante",
+        "Les données ne peuvent circuler que dans un seul sens"
+      ],
+      "answer": 0,
+      "explanation": "Comme tout passe par le commutateur central, sa panne paralyse l'ensemble des terminaux qui y sont reliés."
+    },
+    {
+      "id": "q14",
+      "type": "matching",
+      "prompt": "Associe chaque type de topologie à sa description.",
+      "timerSec": 35,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["reseau", "topologie"],
+      "left": [
+        "Topologie en étoile",
+        "Topologie en bus",
+        "Topologie en anneau",
+        "Topologie maillée"
+      ],
+      "right": [
+        "Les équipements sont reliés les uns aux autres en formant une boucle fermée",
+        "Tous les équipements sont branchés sur un même câble principal unique",
+        "Chaque équipement est relié à un nœud central (switch)",
+        "Les équipements sont reliés par plusieurs chemins multiples entre eux"
+      ],
+      "pairs": [
+        { "leftIndex": 0, "rightIndex": 2 },
+        { "leftIndex": 1, "rightIndex": 1 },
+        { "leftIndex": 2, "rightIndex": 0 },
+        { "leftIndex": 3, "rightIndex": 3 }
+      ],
+      "explanation": "Étoile = nœud central ; Bus = câble unique partagé ; Anneau = boucle fermée ; Maillée = liaisons multiples redondantes."
+    },
+    {
+      "id": "q15",
+      "type": "qcm_single",
+      "prompt": "À la maison, quel appareil combine généralement les fonctions de commutateur (switch), de borne Wi-Fi et de routeur vers Internet ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["reseau", "composants", "maison"],
+      "options": [
+        "La box Internet",
+        "Le téléviseur",
+        "L'imprimante",
+        "La multiprise électrique"
+      ],
+      "answer": 0,
+      "explanation": "La box domestique est un équipement tout-en-un : elle possède des ports Ethernet (switch), diffuse le Wi-Fi (point d'accès) et relie le réseau local à Internet (routeur)."
+    },
+    {
+      "id": "q16",
+      "type": "qcm_multi",
+      "prompt": "Quels sont les avantages d'une liaison filaire (Ethernet) par rapport au Wi-Fi dans une salle informatique ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["reseau", "liaisons", "filaire", "wifi"],
+      "options": [
+        "Une connexion généralement plus stable et moins sensible aux interférences",
+        "Un débit souvent plus élevé et plus régulier",
+        "Une meilleure sécurité contre les écoutes à distance",
+        "La possibilité de se déplacer librement dans toute la cour avec son PC"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "Le filaire offre stabilité, débit et sécurité. La mobilité est en revanche l'avantage principal du Wi-Fi."
+    },
+    {
+      "id": "q17",
+      "type": "numeric",
+      "prompt": "Dans une salle en topologie en étoile, on relie 12 ordinateurs et 1 imprimante réseau à un seul commutateur (switch) à l'aide de câbles Ethernet. Combien de câbles réseau faut-il au total ?",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["reseau", "topologie", "etoile"],
+      "answer": 13,
+      "tolerance": 0,
+      "unit": "câbles",
+      "explanation": "En topologie en étoile, chaque terminal possède son propre câble vers le commutateur : 12 + 1 = 13 câbles."
+    },
+    {
+      "id": "q18",
+      "type": "fill_blank",
+      "prompt": "La fibre optique transmet les informations numériques sous forme d'impulsions de ___.",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["reseau", "liaisons", "fibre"],
+      "acceptedAnswers": ["lumiere", "lumieres", "signal lumineux"],
+      "explanation": "Contrairement au câble en cuivre qui utilise des signaux électriques, la fibre optique transporte des signaux lumineux à très grande vitesse."
+    },
+    {
+      "id": "q19",
+      "type": "true_false",
+      "prompt": "Pour relier deux commutateurs (switches) entre eux afin d'agrandir un réseau local, on peut utiliser un câble Ethernet ou une fibre optique.",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["reseau", "commutateur", "liaisons"],
+      "answer": true,
+      "explanation": "On peut interconnecter plusieurs commutateurs (par exemple entre deux salles ou deux étages) en filaire (Ethernet ou fibre optique)."
+    },
+    {
+      "id": "q20",
+      "type": "qcm_single",
+      "prompt": "Dans un réseau local, quel type de signal circule dans un câble Ethernet en cuivre ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["reseau", "liaisons", "filaire"],
+      "options": [
+        "Un signal électrique",
+        "Un signal sonore",
+        "Un signal lumineux",
+        "Un signal thermique"
+      ],
+      "answer": 0,
+      "explanation": "Le cuivre est un conducteur électrique : les données binaires (0 et 1) y circulent sous forme de signaux électriques."
+    },
+    {
+      "id": "q21",
+      "type": "qcm_single",
+      "prompt": "Pourquoi est-il indispensable d'identifier chaque terminal sur un réseau local ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["reseau", "identification", "communication"],
+      "options": [
+        "Pour que chaque message sache exactement de qui il vient et à qui il doit être livré",
+        "Pour que l'ordinateur consomme moins d'électricité",
+        "Pour augmenter la taille de l'écran de l'ordinateur",
+        "Pour éviter d'avoir à brancher le câble d'alimentation"
+      ],
+      "answer": 0,
+      "explanation": "Comme pour le courrier postal, sans adresse d'expéditeur et de destinataire, impossible d'acheminer un message au bon terminal ni de lui répondre."
+    },
+    {
+      "id": "q22",
+      "type": "short_text",
+      "prompt": "Comment appelle-t-on l'adresse numérique (exemple : 192.168.1.10) qui identifie un terminal sur un réseau local ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["reseau", "identification", "ip"],
+      "acceptedAnswers": ["adresse ip", "ip", "l'adresse ip", "une adresse ip"],
+      "explanation": "L'adresse IP (Internet Protocol) permet d'identifier de manière unique chaque équipement sur un réseau."
+    },
+    {
+      "id": "q23",
+      "type": "true_false",
+      "prompt": "Sur un même réseau local, deux ordinateurs peuvent avoir exactement la même adresse IP en même temps sans aucun problème.",
+      "timerSec": 15,
+      "points": 800,
+      "difficulty": "facile",
+      "tags": ["reseau", "identification", "ip"],
+      "answer": false,
+      "explanation": "Chaque terminal d'un même réseau local doit avoir une adresse IP unique. Si deux appareils ont la même adresse, cela crée un conflit d'adresse IP et perturbe la communication."
+    },
+    {
+      "id": "q24",
+      "type": "qcm_single",
+      "prompt": "Lors d'une activité débranchée en classe, chaque élève joue le rôle d'un ordinateur et s'envoie des messages sur papier via un élève « switch ». Que doit-on obligatoirement écrire sur chaque message pour qu'il arrive au bon élève et qu'il puisse répondre ?",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["reseau", "identification", "debranche"],
+      "options": [
+        "L'identifiant (adresse) de l'expéditeur et celui du destinataire",
+        "Uniquement la date du jour",
+        "Seulement le message, sans aucun nom ni numéro",
+        "La marque du stylo utilisé"
+      ],
+      "answer": 0,
+      "explanation": "Un paquet réseau contient toujours l'adresse source (expéditeur) pour pouvoir répondre, et l'adresse destination (destinataire) pour savoir où livrer le message."
+    },
+    {
+      "id": "q25",
+      "type": "qcm_single",
+      "prompt": "Parmi ces propositions, laquelle est une adresse IPv4 valide pour un réseau local ?",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["reseau", "identification", "ip"],
+      "options": [
+        "192.168.1.15",
+        "192.168.350.15",
+        "192.168.1",
+        "192-168-1-15-20"
+      ],
+      "answer": 0,
+      "explanation": "Une adresse IPv4 est composée de 4 nombres compris entre 0 et 255, séparés par des points. 350 est impossible, et il faut exactement 4 nombres."
+    },
+    {
+      "id": "q26",
+      "type": "numeric",
+      "prompt": "De combien de nombres (octets) séparés par des points est composée une adresse IPv4 (exemple : 192.168.0.12) ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["reseau", "identification", "ip"],
+      "answer": 4,
+      "tolerance": 0,
+      "unit": "nombres",
+      "explanation": "Une adresse IPv4 comporte toujours 4 nombres (compris entre 0 et 255) séparés par 3 points."
+    },
+    {
+      "id": "q27",
+      "type": "fill_blank",
+      "prompt": "Si deux terminaux d'un même réseau local reçoivent par erreur la même adresse IP, on dit qu'il y a un ___ d'adresse IP.",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["reseau", "identification", "ip"],
+      "acceptedAnswers": ["conflit", "doublon"],
+      "explanation": "Un conflit d'adresse IP empêche le réseau de savoir à quel appareil livrer les données."
+    },
+    {
+      "id": "q28",
+      "type": "qcm_single",
+      "prompt": "Dans un simulateur réseau (comme Filius), quelle commande permet de vérifier rapidement si un ordinateur A arrive à communiquer avec un ordinateur B (par exemple 192.168.0.11) ?",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["reseau", "simulation", "ping"],
+      "options": [
+        "ping 192.168.0.11",
+        "stop 192.168.0.11",
+        "print 192.168.0.11",
+        "delete 192.168.0.11"
+      ],
+      "answer": 0,
+      "explanation": "La commande « ping » envoie un petit message de test à l'adresse IP cible et vérifie que le destinataire répond bien."
+    },
+    {
+      "id": "q29",
+      "type": "qcm_single",
+      "prompt": "Sur un simulateur réseau, l'ordinateur A (192.168.0.10) envoie un « ping » à l'ordinateur B (192.168.0.11) via un switch. Aucune réponse n'arrive. Quelle est la cause la plus probable ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["reseau", "simulation", "identification"],
+      "options": [
+        "Un câble est mal branché ou l'adresse IP de l'un des ordinateurs est mal configurée",
+        "La couleur du fond d'écran n'est pas la même sur les deux ordinateurs",
+        "Le clavier de l'ordinateur B est en mode majuscule",
+        "Il manque une imprimante sur le switch"
+      ],
+      "answer": 0,
+      "explanation": "Si un ping échoue dans un réseau local simulé, il faut vérifier en priorité les branchements physiques et la configuration des adresses IP."
+    },
+    {
+      "id": "q30",
+      "type": "true_false",
+      "prompt": "Lorsqu'un ordinateur envoie un fichier sur un réseau local, les données sont découpées en petits morceaux appelés « paquets » (ou trames) contenant les adresses source et destination.",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["reseau", "communication", "paquets"],
+      "answer": true,
+      "explanation": "Découper les données en paquets étiquetés avec les adresses permet à plusieurs équipements de partager le réseau efficacement."
+    },
+    {
+      "id": "q31",
+      "type": "qcm_single",
+      "prompt": "Dans un réseau local où les adresses commencent par 192.168.1 (masque 255.255.255.0), quel ordinateur appartient au MÊME réseau local que 192.168.1.10 ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["reseau", "identification", "ip"],
+      "options": [
+        "192.168.1.25",
+        "192.168.2.10",
+        "10.0.0.10",
+        "172.16.5.10"
+      ],
+      "answer": 0,
+      "explanation": "Avec le masque 255.255.255.0, les 3 premiers nombres (192.168.1) identifient le réseau et le 4e nombre identifie le terminal. 192.168.1.25 est donc sur le même réseau."
+    },
+    {
+      "id": "q32",
+      "type": "qcm_multi",
+      "prompt": "Quelles informations sont indispensables dans un paquet de données pour assurer un échange aller-retour entre deux terminaux ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["reseau", "communication", "identification"],
+      "options": [
+        "L'adresse de l'expéditeur (source)",
+        "L'adresse du destinataire",
+        "Les données (le message à transmettre)",
+        "Le prix d'achat de l'ordinateur"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "Un paquet contient l'adresse source, l'adresse de destination et les données utiles."
+    },
+    {
+      "id": "q33",
+      "type": "ordering",
+      "prompt": "Remets dans l'ordre les étapes d'un test de communication « ping » entre PC1 et PC2 via un switch dans un simulateur.",
+      "timerSec": 35,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["reseau", "simulation", "communication"],
+      "items": [
+        "Relier PC1 et PC2 au commutateur (switch) avec des câbles",
+        "Attribuer une adresse IP unique à PC1 et une autre à PC2 sur le même réseau",
+        "Lancer la commande ping depuis PC1 vers l'adresse IP de PC2",
+        "Le switch achemine le paquet de PC1 vers PC2",
+        "PC2 renvoie une réponse à PC1 pour confirmer la réception"
+      ],
+      "answer": [0, 1, 2, 3, 4],
+      "explanation": "On construit d'abord le réseau physique, on configure les adresses IP, puis on lance le ping qui fait un aller-retour via le switch."
+    },
+    {
+      "id": "q34",
+      "type": "qcm_single",
+      "prompt": "En plus de l'adresse IP (modifiable), chaque carte réseau possède un identifiant physique unique gravé en usine. Comment s'appelle-t-il ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "difficile",
+      "tags": ["reseau", "identification", "mac"],
+      "options": [
+        "L'adresse MAC",
+        "L'adresse USB",
+        "L'adresse PDF",
+        "L'adresse HDMI"
+      ],
+      "answer": 0,
+      "explanation": "L'adresse MAC (Media Access Control) est l'identifiant matériel unique d'une carte réseau, utilisé notamment par le commutateur (switch)."
+    },
+    {
+      "id": "q35",
+      "type": "matching",
+      "prompt": "Associe chaque élément d'un courrier postal à son équivalent dans un réseau local.",
+      "timerSec": 35,
+      "points": 1200,
+      "difficulty": "facile",
+      "tags": ["reseau", "identification", "debranche"],
+      "left": [
+        "L'adresse écrite sur l'enveloppe",
+        "La lettre à l'intérieur",
+        "Le centre de tri postal",
+        "La boîte aux lettres d'une maison"
+      ],
+      "right": [
+        "Le terminal (ordinateur)",
+        "Les données du message",
+        "Le commutateur (switch)",
+        "L'adresse IP du destinataire"
+      ],
+      "pairs": [
+        { "leftIndex": 0, "rightIndex": 3 },
+        { "leftIndex": 1, "rightIndex": 1 },
+        { "leftIndex": 2, "rightIndex": 2 },
+        { "leftIndex": 3, "rightIndex": 0 }
+      ],
+      "explanation": "L'analogie postale aide à comprendre le réseau : l'adresse IP joue le rôle de l'adresse postale et le switch celui du centre de tri."
+    },
+    {
+      "id": "q36",
+      "type": "numeric",
+      "prompt": "Quelle est la valeur maximale que peut prendre chacun des 4 nombres d'une adresse IPv4 ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "difficile",
+      "tags": ["reseau", "identification", "ip"],
+      "answer": 255,
+      "tolerance": 0,
+      "unit": "",
+      "explanation": "Chaque nombre d'une adresse IPv4 est codé sur 1 octet (8 bits), ce qui permet des valeurs allant de 0 à 255."
+    },
+    {
+      "id": "q37",
+      "type": "true_false",
+      "prompt": "Dans un réseau local, si on change un ordinateur de prise sur le même commutateur (switch), il ne peut plus jamais communiquer avec les autres.",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["reseau", "commutateur", "identification"],
+      "answer": false,
+      "explanation": "Le commutateur apprend automatiquement sur quel port se trouve chaque terminal grâce à son identifiant et met sa table à jour."
+    },
+    {
+      "id": "q38",
+      "type": "fill_blank",
+      "prompt": "Dans une salle de classe, pour éviter de configurer manuellement l'adresse IP de chaque ordinateur, un serveur appelé ___ peut attribuer automatiquement une adresse IP unique à chaque terminal.",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "difficile",
+      "tags": ["reseau", "identification", "dhcp"],
+      "acceptedAnswers": ["dhcp", "serveur dhcp"],
+      "explanation": "Le serveur DHCP (Dynamic Host Configuration Protocol) distribue automatiquement des adresses IP uniques aux appareils qui se connectent au réseau."
+    },
+    {
+      "id": "q39",
+      "type": "qcm_single",
+      "prompt": "Dans une activité débranchée, l'élève qui joue le rôle du commutateur (switch) reçoit un message adressé à « PC-04 », mais il ne sait pas encore sur quel câble (port) se trouve « PC-04 ». Que fait un vrai switch la première fois ?",
+      "timerSec": 30,
+      "points": 1200,
+      "difficulty": "difficile",
+      "tags": ["reseau", "commutateur", "debranche"],
+      "options": [
+        "Il envoie le message sur tous les autres ports pour trouver PC-04, puis mémorise sa position",
+        "Il détruit immédiatement le message sans prévenir personne",
+        "Il éteint tous les ordinateurs de la salle",
+        "Il renvoie le message uniquement à l'expéditeur"
+      ],
+      "answer": 0,
+      "explanation": "Tant qu'il ne connaît pas le port du destinataire, le switch diffuse la trame sur tous les autres ports. Dès que le destinataire répond, il mémorise son port."
+    },
+    {
+      "id": "q40",
+      "type": "qcm_single",
+      "prompt": "Sur un simulateur réseau, 3 ordinateurs sont branchés sur un switch : PC1 (192.168.0.1), PC2 (192.168.0.2) et PC3 (192.168.0.2). Que va-t-il se passer si PC1 essaie de contacter 192.168.0.2 ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["reseau", "simulation", "identification", "ip"],
+      "options": [
+        "Il y aura un conflit d'adresse IP car PC2 et PC3 ont le même identifiant",
+        "La communication sera deux fois plus rapide",
+        "PC1 va automatiquement changer l'adresse de PC3 en 192.168.0.99",
+        "Le switch va transformer le câble en Wi-Fi"
+      ],
+      "answer": 0,
+      "explanation": "PC2 et PC3 possèdent la même adresse IP (192.168.0.2), ce qui provoque un conflit d'adresse et empêche une communication fiable."
+    }
+  ]
+}

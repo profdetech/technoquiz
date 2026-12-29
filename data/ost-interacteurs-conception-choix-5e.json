@@ -1,0 +1,652 @@
+{
+  "bankId": "ost-interacteurs-conception-choix-5e",
+  "title": "OST : Interacteurs, conception et choix d'un objet (5ème)",
+  "defaultTimerSec": 25,
+  "defaultPoints": 1000,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "qcm_single",
+      "prompt": "Dans l'étude d'un Objet ou Système Technique (OST), qu'appelle-t-on un « interacteur extérieur » ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["ost", "interacteurs", "environnement"],
+      "options": [
+        "Un élément du milieu extérieur qui est en contact ou en relation avec l'OST",
+        "Une pièce mécanique située à l'intérieur du moteur de l'OST",
+        "Uniquement le vendeur qui conseille l'objet en magasin",
+        "Le prix de vente affiché sur l'emballage de l'objet"
+      ],
+      "answer": 0,
+      "explanation": "Un interacteur extérieur est un élément (personne, énergie, milieu, autre objet) situé autour de l'OST et qui agit sur lui ou sur lequel l'OST agit."
+    },
+    {
+      "id": "q2",
+      "type": "qcm_multi",
+      "prompt": "Quels sont les interacteurs extérieurs d'une trottinette électrique en cours d'utilisation ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "facile",
+      "tags": ["ost", "interacteurs", "trottinette"],
+      "options": [
+        "L'utilisateur",
+        "Le sol (la chaussée)",
+        "Le moteur interne de la roue",
+        "L'air et la pluie (milieu ambiant)"
+      ],
+      "answer": [0, 1, 3],
+      "explanation": "L'utilisateur, le sol et le milieu ambiant sont extérieurs à la trottinette. Le moteur fait partie intégrante de l'OST."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "prompt": "La batterie intégrée à l'intérieur d'un smartphone est un interacteur extérieur du smartphone.",
+      "timerSec": 15,
+      "points": 800,
+      "difficulty": "facile",
+      "tags": ["ost", "interacteurs", "smartphone"],
+      "answer": false,
+      "explanation": "La batterie est un composant interne du smartphone. En revanche, le réseau électrique (la prise secteur) utilisé pour la recharger est un interacteur extérieur."
+    },
+    {
+      "id": "q4",
+      "type": "short_text",
+      "prompt": "Comment appelle-t-on le sigle OST en technologie ? (Écris les trois mots sans article)",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["ost", "vocabulaire"],
+      "acceptedAnswers": [
+        "objet systeme technique",
+        "objet et systeme technique",
+        "objet ou systeme technique",
+        "objets et systemes techniques",
+        "objets ou systemes techniques"
+      ],
+      "explanation": "OST signifie Objet et Système Technique (ou Objet ou Système Technique)."
+    },
+    {
+      "id": "q5",
+      "type": "fill_blank",
+      "prompt": "Pour une bouilloire électrique en fonctionnement, l'élément principal qu'elle chauffe est un interacteur extérieur : c'est l'___.",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["ost", "interacteurs", "electromenager"],
+      "acceptedAnswers": ["eau"],
+      "explanation": "La bouilloire agit directement sur l'eau pour augmenter sa température : l'eau est donc un interacteur extérieur essentiel."
+    },
+    {
+      "id": "q6",
+      "type": "qcm_single",
+      "prompt": "Parmi ces éléments, lequel n'est PAS un interacteur extérieur d'un vélo ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["ost", "interacteurs", "velo"],
+      "options": [
+        "Le cycliste",
+        "La route",
+        "La chaîne de transmission",
+        "Les intempéries (pluie, vent)"
+      ],
+      "answer": 2,
+      "explanation": "La chaîne de transmission est un composant interne du vélo, et non un élément extérieur."
+    },
+    {
+      "id": "q7",
+      "type": "matching",
+      "prompt": "Associe chaque OST à un de ses interacteurs extérieurs directs.",
+      "timerSec": 35,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["ost", "interacteurs"],
+      "left": [
+        "Aspirateur",
+        "Lampe de bureau",
+        "Enceinte Bluetooth",
+        "Parapluie"
+      ],
+      "right": [
+        "Pluie et vent",
+        "Poussière et sol",
+        "Smartphone (signal sans fil)",
+        "Réseau électrique et bureau"
+      ],
+      "pairs": [
+        { "leftIndex": 0, "rightIndex": 1 },
+        { "leftIndex": 1, "rightIndex": 3 },
+        { "leftIndex": 2, "rightIndex": 2 },
+        { "leftIndex": 3, "rightIndex": 0 }
+      ],
+      "explanation": "Chaque OST interagit avec des éléments précis de son environnement pour assurer sa fonction d'usage."
+    },
+    {
+      "id": "q8",
+      "type": "qcm_multi",
+      "prompt": "Quels interacteurs extérieurs doivent être pris en compte pour concevoir une montre connectée étanche ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["ost", "interacteurs", "montre"],
+      "options": [
+        "Le poignet de l'utilisateur",
+        "L'eau (piscine, douche)",
+        "Le smartphone associé",
+        "L'écran tactile de la montre"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "Le poignet, l'eau et le smartphone sont des éléments extérieurs. L'écran tactile fait partie de la montre."
+    },
+    {
+      "id": "q9",
+      "type": "true_false",
+      "prompt": "Les normes de sécurité et les lois en vigueur peuvent être considérées comme un interacteur extérieur lors de la conception d'un OST.",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["ost", "interacteurs", "normes"],
+      "answer": true,
+      "explanation": "Les réglementations et normes imposent des contraintes externes que le concepteur doit obligatoirement respecter."
+    },
+    {
+      "id": "q10",
+      "type": "qcm_single",
+      "prompt": "Pour une borne de recharge de voiture électrique installée dans la rue, quel ensemble regroupe uniquement des interacteurs extérieurs ?",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["ost", "interacteurs", "mobilite"],
+      "options": [
+        "Voiture, conducteur, réseau électrique, météo",
+        "Câble de la borne, conducteur, écran de la borne, météo",
+        "Voiture, carte électronique interne, sol, réseau électrique",
+        "Prise de la borne, conducteur, trottoir, soleil"
+      ],
+      "answer": 0,
+      "explanation": "La voiture, le conducteur, le réseau électrique et la météo sont tous extérieurs à la borne. Le câble, l'écran, la carte électronique et la prise appartiennent à la borne."
+    },
+    {
+      "id": "q11",
+      "type": "numeric",
+      "prompt": "Dans cette liste concernant un grille-pain, combien y a-t-il d'interacteurs extérieurs ? Liste : pain, utilisateur, résistance chauffante, réseau électrique, plan de travail, bouton de réglage.",
+      "timerSec": 30,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["ost", "interacteurs"],
+      "answer": 4,
+      "tolerance": 0,
+      "unit": "interacteurs",
+      "explanation": "Il y a 4 interacteurs extérieurs : le pain, l'utilisateur, le réseau électrique et le plan de travail. La résistance et le bouton font partie du grille-pain."
+    },
+    {
+      "id": "q12",
+      "type": "fill_blank",
+      "prompt": "Le milieu extérieur dans lequel évolue un OST (température, humidité, poussière) est souvent appelé le milieu ___.",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["ost", "interacteurs", "milieu"],
+      "acceptedAnswers": ["ambiant", "environnant"],
+      "explanation": "On parle de milieu ambiant pour regrouper les conditions extérieures comme la température, l'humidité ou la lumière."
+    },
+    {
+      "id": "q13",
+      "type": "qcm_single",
+      "prompt": "Pourquoi fait-on la liste des interacteurs extérieurs avant de concevoir un nouvel OST ?",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "difficile",
+      "tags": ["ost", "interacteurs", "conception"],
+      "options": [
+        "Pour identifier toutes les contraintes et fonctions que l'objet devra respecter",
+        "Pour décider uniquement de la couleur de l'emballage",
+        "Pour compter le nombre de vis nécessaires à l'assemblage",
+        "Pour éviter de tester l'objet avant sa vente"
+      ],
+      "answer": 0,
+      "explanation": "Lister les interacteurs extérieurs permet de n'oublier aucune contrainte (énergie, sécurité, encombrement, milieu, utilisateur) dans le cahier des charges."
+    },
+    {
+      "id": "q14",
+      "type": "qcm_single",
+      "prompt": "Quel est l'objectif principal de l'ergonomie lors de la conception d'un OST ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["conception", "ergonomie"],
+      "options": [
+        "Adapter l'objet au corps humain pour le rendre confortable, pratique et facile à utiliser",
+        "Rendre l'objet le plus lourd possible pour qu'il ne bouge pas",
+        "Utiliser un maximum de plastique neuf pour baisser le prix",
+        "Ajouter des écrans lumineux même quand ils ne servent à rien"
+      ],
+      "answer": 0,
+      "explanation": "L'ergonomie vise à adapter l'objet à la morphologie et aux capacités de l'utilisateur (prise en main, posture, lisibilité, confort)."
+    },
+    {
+      "id": "q15",
+      "type": "qcm_multi",
+      "prompt": "Quels choix de conception relèvent directement de l'ergonomie sur une paire de ciseaux ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "facile",
+      "tags": ["conception", "ergonomie"],
+      "options": [
+        "Des anneaux adaptés à la forme des doigts",
+        "Un revêtement souple antidérapant sur les poignées",
+        "Un modèle conçu spécialement pour les gauchers",
+        "Des lames pointues non protégées"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "La forme des anneaux, le revêtement souple et l'adaptation aux gauchers améliorent le confort et la prise en main : c'est de l'ergonomie."
+    },
+    {
+      "id": "q16",
+      "type": "true_false",
+      "prompt": "Installer un carter de protection autour de la chaîne d'un vélo est un choix de conception lié à la sécurité.",
+      "timerSec": 15,
+      "points": 800,
+      "difficulty": "facile",
+      "tags": ["conception", "securite", "velo"],
+      "answer": true,
+      "explanation": "Le carter empêche les vêtements ou les doigts de se coincer dans la chaîne et le plateau, ce qui protège l'utilisateur."
+    },
+    {
+      "id": "q17",
+      "type": "qcm_single",
+      "prompt": "Que garantit principalement le marquage « CE » apposé sur un jouet ou un appareil électrique vendu en France ?",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["conception", "securite", "normes"],
+      "options": [
+        "L'objet respecte les exigences européennes en matière de sécurité et de santé",
+        "L'objet a été fabriqué exclusivement en France",
+        "L'objet est obligatoirement 100 % biodégradable",
+        "L'objet est le moins cher de sa catégorie"
+      ],
+      "answer": 0,
+      "explanation": "Le marquage CE (Conformité Européenne) indique que le fabricant déclare respecter les normes de sécurité, de santé et de protection de l'environnement de l'Union européenne."
+    },
+    {
+      "id": "q18",
+      "type": "fill_blank",
+      "prompt": "Concevoir un objet en intégrant la protection de l'environnement dès le début (matériaux recyclés, économie d'énergie, réparabilité) s'appelle l'___.",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["conception", "developpementdurable", "ecoconception"],
+      "acceptedAnswers": ["ecoconception", "eco-conception", "eco conception"],
+      "explanation": "L'écoconception consiste à réduire l'impact environnemental d'un produit tout au long de son cycle de vie."
+    },
+    {
+      "id": "q19",
+      "type": "qcm_multi",
+      "prompt": "Quels choix de conception sur un smartphone répondent à des objectifs de développement durable ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "facile",
+      "tags": ["conception", "developpementdurable", "smartphone"],
+      "options": [
+        "Rendre la batterie facilement démontable et remplaçable",
+        "Utiliser de l'aluminium recyclé pour la coque",
+        "Coller définitivement tous les composants pour empêcher la réparation",
+        "Rendre disponibles les pièces détachées pendant plusieurs années"
+      ],
+      "answer": [0, 1, 3],
+      "explanation": "La réparabilité, l'usage de matériaux recyclés et la disponibilité des pièces prolongent la durée de vie de l'objet et limitent les déchets."
+    },
+    {
+      "id": "q20",
+      "type": "matching",
+      "prompt": "Associe chaque choix de conception au domaine correspondant (Ergonomie, Sécurité ou Développement durable).",
+      "timerSec": 35,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["conception", "ergonomie", "securite", "developpementdurable"],
+      "left": [
+        "Bouton d'arrêt d'urgence rouge sur une machine",
+        "Chaise de bureau réglable en hauteur",
+        "Ampoule LED basse consommation",
+        "Bords arrondis sur une table d'école"
+      ],
+      "right": [
+        "Ergonomie",
+        "Développement durable",
+        "Sécurité (risque de choc)",
+        "Sécurité (arrêt immédiat)"
+      ],
+      "pairs": [
+        { "leftIndex": 0, "rightIndex": 3 },
+        { "leftIndex": 1, "rightIndex": 0 },
+        { "leftIndex": 2, "rightIndex": 1 },
+        { "leftIndex": 3, "rightIndex": 2 }
+      ],
+      "explanation": "Le réglage en hauteur améliore la posture (ergonomie), la LED économise l'énergie (développement durable), et le bouton d'arrêt ou les bords arrondis préviennent les accidents (sécurité)."
+    },
+    {
+      "id": "q21",
+      "type": "short_text",
+      "prompt": "Quel indice noté sur 10, affiché en magasin en France, informe le consommateur qu'un appareil (smartphone, ordinateur, lave-linge) est facile à réparer ?",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["conception", "developpementdurable", "reparabilite"],
+      "acceptedAnswers": [
+        "indice de reparabilite",
+        "l'indice de reparabilite",
+        "reparabilite",
+        "indice de durabilite",
+        "l'indice de durabilite"
+      ],
+      "explanation": "L'indice de réparabilité (qui évolue vers l'indice de durabilité) note sur 10 la facilité de démontage, l'accès à la documentation et la disponibilité des pièces détachées."
+    },
+    {
+      "id": "q22",
+      "type": "qcm_single",
+      "prompt": "Sur une perceuse électrique, pourquoi la poignée est-elle recouverte de plastique isolant et non de métal ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["conception", "securite"],
+      "options": [
+        "Pour protéger l'utilisateur contre les risques d'électrocution",
+        "Pour que la perceuse chauffe plus vite",
+        "Pour augmenter la consommation électrique",
+        "Uniquement pour que l'outil soit plus lourd"
+      ],
+      "answer": 0,
+      "explanation": "Le plastique est un isolant électrique : il empêche le courant d'atteindre la main de l'utilisateur en cas de défaut interne."
+    },
+    {
+      "id": "q23",
+      "type": "ordering",
+      "prompt": "Remets dans l'ordre chronologique les grandes étapes du cycle de vie d'un OST.",
+      "timerSec": 35,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["conception", "developpementdurable", "cycledevie"],
+      "items": [
+        "Extraction des matières premières",
+        "Fabrication et assemblage",
+        "Transport et distribution",
+        "Utilisation par le consommateur",
+        "Fin de vie (recyclage ou valorisation)"
+      ],
+      "answer": [0, 1, 2, 3, 4],
+      "explanation": "Le cycle de vie suit l'ordre : extraction des matières premières, fabrication, transport, utilisation, puis fin de vie (recyclage/déchet)."
+    },
+    {
+      "id": "q24",
+      "type": "true_false",
+      "prompt": "Un sac à dos doté de bretelles larges rembourrées et d'un dos matelassé est un exemple de choix ergonomique.",
+      "timerSec": 15,
+      "points": 800,
+      "difficulty": "facile",
+      "tags": ["conception", "ergonomie"],
+      "answer": true,
+      "explanation": "Les bretelles larges répartissent mieux le poids sur les épaules et réduisent la fatigue et les douleurs dorsales."
+    },
+    {
+      "id": "q25",
+      "type": "qcm_single",
+      "prompt": "Sur un vélo, quel équipement associe directement la sécurité de nuit et le développement durable ?",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["conception", "securite", "developpementdurable", "velo"],
+      "options": [
+        "Un éclairage LED alimenté par une dynamo (sans pile jetable)",
+        "Un klaxon fonctionnant avec 4 piles non rechargeables",
+        "Une selle en cuir très épais",
+        "Un porte-gourde en plastique jetable"
+      ],
+      "answer": 0,
+      "explanation": "L'éclairage assure la sécurité (voir et être vu) et la dynamo avec LED évite l'utilisation de piles jetables polluantes."
+    },
+    {
+      "id": "q26",
+      "type": "numeric",
+      "prompt": "L'étiquette énergie européenne classe les appareils électroménagers de la lettre A (très économe) à la lettre G (très énergivore). Combien de classes énergétiques cette échelle comporte-t-elle ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["conception", "developpementdurable", "energie"],
+      "answer": 7,
+      "tolerance": 0,
+      "unit": "classes",
+      "explanation": "L'échelle de A à G compte 7 classes : A, B, C, D, E, F et G."
+    },
+    {
+      "id": "q27",
+      "type": "qcm_single",
+      "prompt": "Un constructeur remplace des vis classiques par des vis standardisées (cruciformes) au lieu de coller la coque d'un aspirateur. Quel est l'intérêt principal ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "difficile",
+      "tags": ["conception", "developpementdurable", "reparabilite"],
+      "options": [
+        "Faciliter le démontage pour réparer l'appareil et trier les matériaux en fin de vie",
+        "Rendre l'aspirateur impossible à ouvrir par un technicien",
+        "Augmenter la puissance d'aspiration du moteur",
+        "Diminuer la sécurité électrique de l'appareil"
+      ],
+      "answer": 0,
+      "explanation": "Les vis standardisées permettent un démontage non destructif, favorisant la réparation et le recyclage des matériaux."
+    },
+    {
+      "id": "q28",
+      "type": "qcm_single",
+      "prompt": "Pour choisir le meilleur OST parmi plusieurs modèles en magasin, sur quoi faut-il s'appuyer en priorité ?",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["choix", "besoin", "cahierdescharges"],
+      "options": [
+        "Les critères du besoin (budget, usage, performances, encombrement, durabilité)",
+        "Uniquement la publicité la plus drôle vue à la télévision",
+        "Le modèle le plus cher, car il convient toujours à tous les usages",
+        "La couleur de la boîte d'emballage"
+      ],
+      "answer": 0,
+      "explanation": "Choisir un OST consiste à comparer les caractéristiques techniques des modèles face aux critères précis de son besoin."
+    },
+    {
+      "id": "q29",
+      "type": "qcm_single",
+      "prompt": "Léo cherche une lampe de poche pour camper sous la pluie. Son budget maximum est de 20 €. Modèle A : 18 €, étanche IPX6, rechargeable. Modèle B : 15 €, non étanche, piles. Modèle C : 28 €, étanche IPX6, rechargeable. Modèle D : 19 €, non étanche, rechargeable. Quel modèle répond à son besoin ?",
+      "timerSec": 30,
+      "points": 1200,
+      "difficulty": "facile",
+      "tags": ["choix", "besoin", "comparaison"],
+      "options": [
+        "Le modèle A",
+        "Le modèle B",
+        "Le modèle C",
+        "Le modèle D"
+      ],
+      "answer": 0,
+      "explanation": "Seul le modèle A respecte à la fois le critère d'étanchéité (pluie) et le budget maximum de 20 €."
+    },
+    {
+      "id": "q30",
+      "type": "true_false",
+      "prompt": "Pour comparer objectivement trois vélos avant d'en choisir un, il est utile de réaliser un tableau comparatif avec des critères précis (prix, poids, autonomie, sécurité).",
+      "timerSec": 15,
+      "points": 800,
+      "difficulty": "facile",
+      "tags": ["choix", "comparaison", "methode"],
+      "answer": true,
+      "explanation": "Un tableau comparatif permet de visualiser rapidement quel objet respecte le mieux l'ensemble des critères attendus."
+    },
+    {
+      "id": "q31",
+      "type": "qcm_single",
+      "prompt": "Maya parcourt 12 km par jour (aller-retour) pour aller au collège avec une côte raide. Elle veut un vélo électrique avec au moins 40 km d'autonomie pour ne pas recharger tous les soirs, et un budget de 1 200 € max. Vélo 1 : 950 €, 30 km. Vélo 2 : 1 150 €, 50 km. Vélo 3 : 1 400 €, 60 km. Vélo 4 : 800 €, sans assistance. Lequel choisir ?",
+      "timerSec": 30,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["choix", "besoin", "velo"],
+      "options": [
+        "Le vélo 1",
+        "Le vélo 2",
+        "Le vélo 3",
+        "Le vélo 4"
+      ],
+      "answer": 1,
+      "explanation": "Le vélo 2 est le seul à combiner assistance électrique, autonomie supérieure à 40 km (50 km) et prix inférieur à 1 200 € (1 150 €)."
+    },
+    {
+      "id": "q32",
+      "type": "fill_blank",
+      "prompt": "Le document qui liste le besoin, les fonctions et les critères (avec leurs niveaux attendus) que doit respecter un OST s'appelle le ___ des charges.",
+      "timerSec": 20,
+      "points": 1000,
+      "difficulty": "facile",
+      "tags": ["choix", "cahierdescharges", "vocabulaire"],
+      "acceptedAnswers": ["cahier"],
+      "explanation": "Le cahier des charges rassemble toutes les exigences auxquelles l'objet doit répondre."
+    },
+    {
+      "id": "q33",
+      "type": "qcm_multi",
+      "prompt": "Une famille veut acheter un réfrigérateur pour une petite cuisine. Quels critères techniques sont indispensables à vérifier avant de choisir ?",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "facile",
+      "tags": ["choix", "criteres", "electromenager"],
+      "options": [
+        "Les dimensions (hauteur, largeur, profondeur)",
+        "La classe énergétique et la consommation annuelle",
+        "Le volume utile (en litres) adapté à la taille de la famille",
+        "Le prénom du livreur"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "Les dimensions (encombrement), la consommation d'énergie et le volume utile sont des critères essentiels pour répondre au besoin."
+    },
+    {
+      "id": "q34",
+      "type": "numeric",
+      "prompt": "Un élève veut acheter un sac à dos d'au moins 25 L de volume et pesant moins de 800 g. Voici 3 sacs : Sac A (28 L, 750 g), Sac B (20 L, 600 g), Sac C (30 L, 950 g). Quel est le poids (en grammes) du seul sac qui convient ?",
+      "timerSec": 30,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["choix", "criteres", "comparaison"],
+      "answer": 750,
+      "tolerance": 0,
+      "unit": "g",
+      "explanation": "Le Sac A (28 L et 750 g) est le seul qui offre au moins 25 L tout en pesant moins de 800 g."
+    },
+    {
+      "id": "q35",
+      "type": "short_text",
+      "prompt": "Comment appelle-t-on une caractéristique précise utilisée pour comparer plusieurs OST (exemple : le poids, l'autonomie, le prix ou l'indice de réparabilité) ?",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["choix", "vocabulaire", "criteres"],
+      "acceptedAnswers": [
+        "critere",
+        "un critere",
+        "critere de choix",
+        "un critere de choix",
+        "criteres",
+        "critere d'appreciation"
+      ],
+      "explanation": "Un critère (ou critère de choix) permet d'évaluer et de comparer plusieurs solutions techniques."
+    },
+    {
+      "id": "q36",
+      "type": "ordering",
+      "prompt": "Remets dans l'ordre logique les étapes pour choisir un OST adapté à un besoin.",
+      "timerSec": 35,
+      "points": 1200,
+      "difficulty": "moyen",
+      "tags": ["choix", "methode", "besoin"],
+      "items": [
+        "Définir précisément le besoin et les critères indispensables",
+        "Rechercher plusieurs modèles d'OST existants",
+        "Comparer leurs caractéristiques dans un tableau",
+        "Éliminer les modèles qui ne respectent pas les critères",
+        "Valider et justifier le choix final"
+      ],
+      "answer": [0, 1, 2, 3, 4],
+      "explanation": "On commence toujours par définir le besoin, puis on recense et compare les solutions, on élimine celles hors critères et on justifie le choix final."
+    },
+    {
+      "id": "q37",
+      "type": "matching",
+      "prompt": "Associe chaque besoin d'utilisateur à l'OST le mieux adapté.",
+      "timerSec": 35,
+      "points": 1200,
+      "difficulty": "facile",
+      "tags": ["choix", "besoin"],
+      "left": [
+        "Écouter de la musique en courant sous la pluie",
+        "Prendre des notes en cours et transporter facilement son matériel",
+        "Aller au travail en ville et plier son véhicule dans le train",
+        "Éclairer un bureau sans éblouir et en consommant peu"
+      ],
+      "right": [
+        "Trottinette pliable légère",
+        "Écouteurs sans fil étanches (IPX5)",
+        "Lampe LED orientable",
+        "Ordinateur portable léger avec grande autonomie"
+      ],
+      "pairs": [
+        { "leftIndex": 0, "rightIndex": 1 },
+        { "leftIndex": 1, "rightIndex": 3 },
+        { "leftIndex": 2, "rightIndex": 0 },
+        { "leftIndex": 3, "rightIndex": 2 }
+      ],
+      "explanation": "Chaque OST répond à un besoin précis grâce à ses propriétés techniques (étanchéité, légèreté, pliage, faible consommation)."
+    },
+    {
+      "id": "q38",
+      "type": "qcm_single",
+      "prompt": "Deux imprimantes respectent exactement le même besoin et coûtent le même prix (120 €). L'imprimante A a un indice de réparabilité de 8,4/10 et des cartouches rechargeables. L'imprimante B a un indice de 4,1/10 et des cartouches jetables. Quel argument justifie de choisir l'imprimante A ?",
+      "timerSec": 25,
+      "points": 1000,
+      "difficulty": "moyen",
+      "tags": ["choix", "developpementdurable", "comparaison"],
+      "options": [
+        "Elle est plus durable, plus facile à réparer et génère moins de déchets",
+        "Elle imprime obligatoirement deux fois plus vite",
+        "Elle utilise plus d'électricité au repos",
+        "Elle est plus difficile à démonter"
+      ],
+      "answer": 0,
+      "explanation": "À prix et besoin équivalents, un meilleur indice de réparabilité et des consommables rechargeables réduisent l'impact environnemental et le coût à long terme."
+    },
+    {
+      "id": "q39",
+      "type": "true_false",
+      "prompt": "Si aucun des OST proposés ne respecte tous les critères à la fois, il faut hiérarchiser les critères (distinguer les critères indispensables des critères secondaires) pour faire un compromis.",
+      "timerSec": 25,
+      "points": 1200,
+      "difficulty": "difficile",
+      "tags": ["choix", "criteres", "compromis"],
+      "answer": true,
+      "explanation": "Dans la réalité, on doit souvent faire un compromis en privilégiant les critères obligatoires (sécurité, budget maximal) sur les critères de confort secondaire."
+    },
+    {
+      "id": "q40",
+      "type": "qcm_single",
+      "prompt": "Un club de sport doit choisir une enceinte portable pour l'extérieur. Critères obligatoires : étanche, autonomie >= 10 h, prix <= 100 €. Critère bonus : la plus légère possible. Enceinte 1 : étanche, 12 h, 95 €, 1,2 kg. Enceinte 2 : étanche, 15 h, 89 €, 0,8 kg. Enceinte 3 : étanche, 8 h, 70 €, 0,5 kg. Enceinte 4 : non étanche, 20 h, 80 €, 0,6 kg. Laquelle choisir ?",
+      "timerSec": 35,
+      "points": 1200,
+      "difficulty": "difficile",
+      "tags": ["choix", "besoin", "comparaison"],
+      "options": [
+        "L'enceinte 1",
+        "L'enceinte 2",
+        "L'enceinte 3",
+        "L'enceinte 4"
+      ],
+      "answer": 1,
+      "explanation": "Les enceintes 3 (autonomie insuffisante) et 4 (non étanche) sont éliminées. Entre la 1 et la 2, qui respectent tous les critères obligatoires, l'enceinte 2 est la plus légère (0,8 kg)."
+    }
+  ]
+}

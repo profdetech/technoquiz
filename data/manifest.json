@@ -21,6 +21,27 @@
       "level": "5e",
       "file": "data/5eme_les_fichiers.json",
       "count": 40
+    },
+    {
+      "id": "cybersecurite-responsabilite-5e",
+      "title": "Cybersécurité et responsabilité numérique (5ème)",
+      "level": "5e",
+      "file": "data/cybersecurite-responsabilite-5e.json",
+      "count": 40
+    },
+    {
+      "id": "ost-interacteurs-conception-choix-5e",
+      "title": "OST : Interacteurs, conception et choix d'un objet (5ème)",
+      "level": "5e",
+      "file": "data/ost-interacteurs-conception-choix-5e.json",
+      "count": 40
+    },
+    {
+      "id": "reseau-local-5e",
+      "title": "Réseau local : composants, topologie et identification (5ème)",
+      "level": "5e",
+      "file": "data/reseau-local-5e.json",
+      "count": 40
     }
   ]
 }
